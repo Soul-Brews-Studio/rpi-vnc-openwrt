@@ -91,10 +91,13 @@ openwrt() {
 }
 
 program() {
-  local at=$work/viewer made="${sdk[1]}" newer
+  local at=$work/viewer made newer
+  made="${sdk[1]} $(realpath "$work/cat-lab")"                 # a link to another Cat Lab OS: its files may be older than the last build
   if [ -x "$at/cable" ] && [ -x "$at/wifi" ] && [ "$(cat "$at/made-with" 2> /dev/null)" = "$made" ]; then
     newer=$(find -L "$lab/src" "$work/cat-lab/src" -type f -newer "$at/cable" -print -quit)
     [ -n "$newer" ] || return 0
+  else
+    rm -rf "$at/obj"                                           # its pictures, too
   fi
   mkdir -p "$lab/.work"                                        # where the next line puts it: /lab itself is read-only
   in_tools -v "$work:/lab/.work" -- /lab/src/linux/build
@@ -126,5 +129,5 @@ case "${1:-all}" in
   image) drivers; image ;;
   shell) shift; in_tools -t -- "${@:-bash}" ;;
   all) tools; openwrt; program; drivers; image ;;
-  *) sed -n '2,15p' "$0"; exit 2 ;;
+  *) sed -n '2,14p' "$0"; exit 2 ;;
 esac

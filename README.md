@@ -134,7 +134,7 @@ is packed and can only be read, so you may simply pull the plug. For repairs the
 | [image/packages](image/packages), [image/without](image/without) | which parts of OpenWrt are on the card, and which are not |
 | [image/drivers](image/drivers) | the drivers of the official touch displays that OpenWrt does not have |
 | [image/root/](image/root) | our own files in the system: the start, from the first picture to the viewer |
-| [tools/make-image.sh](tools/make-image.sh) | makes the card out of all this. The same sources and the same packages of OpenWrt make the same card, byte by byte |
+| [tools/make-image.sh](tools/make-image.sh) | makes the card out of all this. The same commit of this project, in a git clone (the card names it), and the same packages make the same card, byte by byte |
 | [tools/a53.py](tools/a53.py) | OpenWrt's kernel for the Pi 4 runs on the Pi 3, too: this steps around a fault of the older processor |
 | [run](run), [prove](prove) | the emulated Pi, and the tests that use it |
 | [web/](web) | the page |

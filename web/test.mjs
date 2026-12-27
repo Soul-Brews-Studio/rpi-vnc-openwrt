@@ -70,6 +70,7 @@ async function visit() {
     && await ask('(async () => { const i = new Image(); i.src = getComputedStyle(document.getElementById("first")).backgroundImage.slice(5, -2); await i.decode(); return i.width + "x" + i.height; })()') === '1280x720',
     'the kitten is there at once', passed());
   await shot('1-kitten');
+  if (how === 'broken') check(await until('/: \\d+ MB$/.test(state.textContent)', 40), 'it says how much is there, when the server does not say how much will come', await ask('state.textContent'));
   await need(await until('document.getElementById("first").hidden && window.measured.picture', 60), 'the Pi draws its own picture', passed());
   const many = await ask(colours);
   check(many > 5000, 'and that is its desktop', `${many} colours; the kitten in ink has some hundred`);
@@ -110,6 +111,11 @@ check(await ask('document.getElementById("off").hidden'), 'the emulator runs', a
 if (how === 'broken') {
   const times = ['pi.gz', 'qemu-system-aarch64.wasm.gz', 'start.txt'].map(f => asked.filter(u => u.endsWith(`/${f}`)).length);
   check(times.join() === '4,2,2', 'a download that breaks off, gets no answer or falls silent goes on', `asked ${times.join(', ')} times`);
+  await send('Page.navigate', { url });
+  check(await until('state.textContent === "Loading a whole Raspberry Pi"', 2), 'the page says what it does before the server has answered', await ask('state.textContent'));
+  await until('/404/.test(state.textContent)', 20);
+  await sleep(5000);                                           // the emulator still comes in
+  check(await ask('state.textContent') === 'This did not work: pi.gz: 404', 'when a file is gone, the page says so, and that stays', await ask('state.textContent'));
   for (const w of wrong) if (w.startsWith('Failed to load resource')) wrong.delete(w);     // the bad day of the server, not of the page
 }
 const others = asked.filter(u => !u.startsWith(new URL(url).origin) && !/^(data|blob):/.test(u));
