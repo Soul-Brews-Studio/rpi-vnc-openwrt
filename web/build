@@ -119,5 +119,5 @@ case "${1:-all}" in
   page) page ;;
   serve) serve "${2:-}" ;;
   test) try "${@:2}" ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
