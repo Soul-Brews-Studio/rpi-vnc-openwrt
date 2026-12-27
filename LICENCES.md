@@ -1,7 +1,8 @@
 # Licences
 
 The code of this project is under the GNU General Public License, version 3 or (at your option) any later version: see
-[LICENSE](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/LICENSE), on the card `COPYING.txt`.
+[LICENSE](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/LICENSE), on the card `COPYING.txt`. Linux and many programs of OpenWrt are under
+version 2: [tools/COPYING.GPL2](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/tools/COPYING.GPL2), on the card `COPYING.GPL2.txt`.
 
 The card has two things side by side: our viewer, which is one program, and [OpenWrt](https://openwrt.org) with Linux, which starts it. They are
 separate programs, each under its own licence. The card has OpenWrt's finished packages, without those that a screen does not need, and with our own
@@ -39,7 +40,7 @@ project that it was made from.
 | cfg80211, brcmfmac: the driver of the Wi-Fi chip, from Linux 6.18.67 (backports) | GPL-2.0-only |
 | `raspberrypi-ts`, `panel-ilitek-ili9881c`, `rpi-panel-v2-regulator`, `goodix_ts`: drivers of the official touch displays, from [Raspberry Pi's Linux 6.12](https://github.com/raspberrypi/linux/tree/73f9ff1d14b6117a23b9e089aa1481598ac8eb66), compiled by us, not changed | GPL-2.0 |
 | BusyBox 1.37.0: shell, DHCP and small tools | GPL-2.0-only |
-| procd, netifd, ubox, fstools, udebug: start, network, modules | GPL-2.0-only |
+| procd, netifd, ubox, fstools, udebug, and the scripts of base-files and wifi-scripts: start, network, modules | GPL-2.0-only |
 | ubus, uci, libnl-tiny | LGPL-2.1-only |
 | libubox, jsonfilter, iw, libucode, libuclient | ISC |
 | wpa_supplicant: the keys of the Wi-Fi | BSD-3-Clause |
