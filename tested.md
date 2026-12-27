@@ -1,27 +1,29 @@
 # What was tested
 
-All of this ran on 27 December 2026 on emulated boards (QEMU 11.2.0, with our additions in `tools/`), on one busy Linux computer. **Nothing has run on a real Raspberry Pi.**
+All of this ran on 28 December 2026 on emulated boards (QEMU 11.2.0, with our additions in `tools/`), on one Linux computer. **Nothing has run on a real Raspberry Pi.**
 
-`./prove` starts emulated Raspberry Pis with the card as it is built, and a test computer with a VNC server, and tries everything below by itself: **129 of 129 are right**, in 549 seconds.
+`./prove` starts emulated Raspberry Pis with a card, and a test computer with a VNC server, and tries everything below by itself: **129 of 129 are right**, in 530 seconds.
+The card is that of [v2026.12.28](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/releases/tag/v2026.12.28) itself (commit `ca8bb7d`, SHA-256 of the image `aad500d7c6146ec47f11a88b882750e86ef1dbaed465967351c7eeeb7f12d1a7`).
+
 "0 of 921600 pixels differ" compares the picture on the Pi's monitor with the screen of the test computer. Times are those of the emulator, with several Pis at the same time; a real Pi has other ones,
 and its firmware needs some seconds more before Linux starts.
 
 ## First start and five more
 
-- image as built, nothing typed, first start of the card: remote picture 10.7 s on the clock of the Pi (11.6 s with starting QEMU); 0 of 921600 pixels differ
-- five more starts: the remote picture after 7.9, 7.6, 10.4, 10.5, 8.8 s
+- image as built, nothing typed, first start of the card: remote picture 11.0 s on the clock of the Pi (11.8 s with starting QEMU); 0 of 921600 pixels differ
+- five more starts: the remote picture after 7.4, 7.9, 8.0, 7.5, 7.5 s
 - the remote picture changes: 0 of 921600 pixels differ
 
 ## Nothing but our own pictures on the monitor
 
-- the first start of the card: 162 looks at the monitor: black from 0.2 s on, the kitten from 4.5 s on, the desktop from 13.0 s on, the picture of the server from 14.7 s on; never anything else
-- the next one: 121 looks at the monitor: black from 0.1 s on, the kitten from 3.6 s on, the desktop from 10.4 s on, the picture of the server from 10.9 s on; never anything else
+- the first start of the card: 143 looks at the monitor: black from 0.1 s on, the kitten from 4.0 s on, the desktop from 12.4 s on, the picture of the server from 13.2 s on; never anything else
+- the next one: 119 looks at the monitor: black from 0.1 s on, the kitten from 3.6 s on, the desktop from 10.0 s on, the picture of the server from 10.6 s on; never anything else
 - Linux writes its messages to the serial port only
 - 0 programs have the console of the monitor and the keyboard open: nobody can log in there
 
 ## Nobody gets in
 
-- before the knocking: remote picture 13.1 s on the clock of the Pi (14.2 s with starting QEMU); 0 of 921600 pixels differ
+- before the knocking: remote picture 11.2 s on the clock of the Pi (12.2 s with starting QEMU); 0 of 921600 pixels differ
 - the test computer knocks at every door of 10.0.2.43: 65535 TCP ports: 0 open, 0 without an answer, 65535 closed
 - programs on the Pi that wait for somebody: 0 tcp, 0 udp, 0 udplite, 0 raw, 0 packet
 - it passes nothing on from one network to another
@@ -30,21 +32,21 @@ and its firmware needs some seconds more before Linux starts.
 ## The plug is pulled during the start
 
 - the plug is pulled 0.3, 0.8, 1.2, 1.6, 2, 2.5, 3, 3.5, 4, 5, 6 and 8 s after the first starts of a new card: no byte on it has changed
-- the same card after that: remote picture 7.6 s on the clock of the Pi (8.7 s with starting QEMU); 0 of 921600 pixels differ
+- the same card after that: remote picture 8.0 s on the clock of the Pi (8.8 s with starting QEMU); 0 of 921600 pixels differ
 - and after a start with a picture: no byte has changed
 
 ## Passwords, view only, a fixed address
 
-- fixed address, fixed server, VNC password, view only: remote picture 6.8 s on the clock of the Pi (7.7 s with starting QEMU); 0 of 921600 pixels differ
+- fixed address, fixed server, VNC password, view only: remote picture 6.2 s on the clock of the Pi (6.9 s with starting QEMU); 0 of 921600 pixels differ
 - the Pi has the fixed address 10.0.2.77
 - view\_only = yes: typed "abc", moved the pointer, clicked and turned the wheel on the Pi, the server got: nothing
 - Ctrl+Alt+S shows CPU, RAM and network, also with view\_only: 35200 of 921600 pixels differ, the most by 255 of 255, in the area (996, 40, 1264, 172); pressed again: 0 of 921600 pixels differ
-- 12 s of the desktop, which moves: 68376 KB of memory before, 64188 KB after
+- 12 s of the desktop, which moves: 66376 KB of memory before, 64476 KB after
 - the screen says why there is no picture: "The server does not accept the password in vnc.txt"
 - a wrong password: "The server does not accept the password in vnc.txt. It says: Authentication failed", and in 12 s it was tried 1 time
 - no password: "The server wants a password; put it into vnc.txt"
-- a server that gets the password and never answers (the password is not blamed), then a good one: picture back after 2.4 s; 0 of 921600 pixels differ
-- the account of a Mac: user name and password, encrypted on the way: remote picture 9.2 s on the clock of the Pi (10.3 s with starting QEMU); 0 of 921600 pixels differ
+- a server that gets the password and never answers (the password is not blamed), then a good one: picture back after 2.3 s; 0 of 921600 pixels differ
+- the account of a Mac: user name and password, encrypted on the way: remote picture 5.9 s on the clock of the Pi (6.6 s with starting QEMU); 0 of 921600 pixels differ
 - says the server: b'RFB 003.008\n': let in: user 'anna', password of 21 characters
 - typed "Hello pi-7" on the Pi, the server got: Shift\_L h e l l o space p i minus 7
 - a wrong account: "The server does not accept the password in vnc.txt. It says: Authentication failed"
@@ -52,18 +54,18 @@ and its firmware needs some seconds more before Linux starts.
 ## The server is not there, goes, hangs
 
 - the screen says why there is no picture: "no VNC server runs on it"
-- server not there when the Pi starts, comes later: picture back after 1.0 s; 0 of 921600 pixels differ
-- the server goes: the monitor has its last picture, then the whole desktop, never a mixture: 239 looks at the screen in 4 s, 0 of them without the message
+- server not there when the Pi starts, comes later: picture back after 0.9 s; 0 of 921600 pixels differ
+- the server goes: the monitor has its last picture, then the whole desktop, never a mixture: 244 looks at the screen in 4 s, 0 of them without the message
 - the screen says why there is no picture: "no VNC server runs on it"
 - server down for 6 s: picture back after 2.1 s; 0 of 921600 pixels differ
 - server restarts at once: picture back after 2.5 s; 0 of 921600 pixels differ
 - the screen says why there is no picture: "The server stopped answering"
 - server hangs, and goes on later: picture back after 1.0 s; 0 of 921600 pixels differ
-- a server hangs up in the middle of every first picture, nothing blinks: 361 looks at the screen in 8 s, 0 of them without the message
+- a server hangs up in the middle of every first picture, nothing blinks: 492 looks at the screen in 8 s, 0 of them without the message
 
 ## Keyboard, mouse, tablet
 
-- keyboard and tablet: remote picture 11.0 s on the clock of the Pi (12.0 s with starting QEMU); 0 of 921600 pixels differ
+- keyboard and tablet: remote picture 11.3 s on the clock of the Pi (12.1 s with starting QEMU); 0 of 921600 pixels differ
 - typed "Hello pi-7" on the Pi, the server got: Shift\_L h e l l o space p i minus 7
 - keyboard = us,th: the key A gives a, and after Alt+Shift: Alt\_L Thai\_fofan
 - tablet: left, right and wheel up; the server got the buttons 1 3 4
@@ -72,7 +74,7 @@ and its firmware needs some seconds more before Linux starts.
 - keyboard put back: typed "back", the server got: b a c k
 - mouse in the tablet's place, 300 to the left and 100 up, left and wheel down: the pointer is at 979 619, buttons 1 5
 - a hub is pulled out with the keyboard in it: the program goes on (1 start), and a keyboard at the Pi types: h u b
-- pulled out and put back 10 times: 69208 KB of memory before, 69152 KB after; then it types b a c k
+- pulled out and put back 10 times: 70112 KB of memory before, 69800 KB after; then it types b a c k
 - Ctrl+Alt+Del is for the other computer, and this one goes on: it got Control\_L Alt\_L Delete
 
 ## Mistakes in vnc.txt
@@ -87,25 +89,25 @@ and its firmware needs some seconds more before Linux starts.
 - a remote screen of 1280x721 is shown as 1278x720 on the 1280x720 monitor; 0 of 921600 pixels differ by more than 2 of 255
 - a remote screen of 3840x2160 in one large piece, as a Mac sends it, is shown as 1280x720; 0 of 921600 pixels differ by more than 2 of 255
 - the remote screen becomes smaller while it is shown: 0 of 921600 pixels differ; the connection broke 0 times
-- a monitor of 1920x1080: remote picture 13.5 s on the clock of the Pi (14.8 s with starting QEMU); 0 of 2073600 pixels differ
+- a monitor of 1920x1080: remote picture 10.3 s on the clock of the Pi (10.9 s with starting QEMU); 0 of 2073600 pixels differ
 - the program found out by itself: monitor: 1920x1080
-- a monitor of 1024x768: remote picture 10.2 s on the clock of the Pi (11.5 s with starting QEMU); 0 of 786432 pixels differ
+- a monitor of 1024x768: remote picture 9.5 s on the clock of the Pi (10.3 s with starting QEMU); 0 of 786432 pixels differ
 - the program found out by itself: monitor: 1024x768
 
 ## The viewer hangs, Linux fails
 
-- before it hangs: remote picture 14.0 s on the clock of the Pi (15.4 s with starting QEMU); 0 of 921600 pixels differ
-- the viewer hangs: it is started again after 17 s, picture back 2.7 s later; 0 of 921600 pixels differ
-- the viewer is killed: picture back after 4.3 s; 0 of 921600 pixels differ
-- it is killed together with the program that looks after it: picture back after 4.4 s; 0 of 921600 pixels differ
-- Linux stops with an error (panic), and the Pi starts again by itself: picture back after 15.4 s; 0 of 921600 pixels differ
+- before it hangs: remote picture 11.1 s on the clock of the Pi (11.7 s with starting QEMU); 0 of 921600 pixels differ
+- the viewer hangs: it is started again after 17 s, picture back 2.4 s later; 0 of 921600 pixels differ
+- the viewer is killed: picture back after 4.1 s; 0 of 921600 pixels differ
+- it is killed together with the program that looks after it: picture back after 3.5 s; 0 of 921600 pixels differ
+- Linux stops with an error (panic), and the Pi starts again by itself: picture back after 14.7 s; 0 of 921600 pixels differ
 
 ## The network cable
 
 - the screen says why there is no picture: "Plug a cable into the Ethernet port"
 - no cable when the Pi starts, plugged in later: picture back after 5.8 s; 0 of 921600 pixels differ
 - the screen says why there is no picture: "Plug a cable into the Ethernet port"
-- cable pulled out and put back: picture back after 2.7 s; 0 of 921600 pixels differ
+- cable pulled out and put back: picture back after 2.4 s; 0 of 921600 pixels differ
 - the screen says why there is no picture: "The server stopped answering"
 - network dead somewhere on the way, the Pi's own cable still in: picture back after 1.1 s; 0 of 921600 pixels differ
 - the cable goes into another network while the server is off, the server comes later: picture back after 0.7 s; 0 of 921600 pixels differ
@@ -114,53 +116,53 @@ and its firmware needs some seconds more before Linux starts.
 
 ## 60 connections, one after the other
 
-- before many connections: remote picture 11.8 s on the clock of the Pi (12.8 s with starting QEMU); 0 of 921600 pixels differ
-- memory of the viewer: 19812 KB after 20 connections that the server ends, 19800 KB after 60
-- memory, with all of Linux: 65012 KB after 20 connections, 65352 KB after 40, 64856 KB after 60
-- after 60 connections that the server ends: picture back after 1.6 s; 0 of 921600 pixels differ
+- before many connections: remote picture 11.8 s on the clock of the Pi (12.4 s with starting QEMU); 0 of 921600 pixels differ
+- memory of the viewer: 19812 KB after 20 connections that the server ends, 19816 KB after 60
+- memory, with all of Linux: 66324 KB after 20 connections, 65472 KB after 40, 65868 KB after 60
+- after 60 connections that the server ends: picture back after 1.2 s; 0 of 921600 pixels differ
 
 ## Finding the server
 
-- server found by the name it announces (find test picture): remote picture 13.3 s on the clock of the Pi (14.2 s with starting QEMU); 0 of 921600 pixels differ
-- server by its name on the local network (test-computer.local): remote picture 8.5 s on the clock of the Pi (9.5 s with starting QEMU); 0 of 921600 pixels differ
-- server by its name in the DNS (computer.example): remote picture 13.1 s on the clock of the Pi (13.9 s with starting QEMU); 0 of 921600 pixels differ
-- the short name, without .local (test-computer): remote picture 11.4 s on the clock of the Pi (12.2 s with starting QEMU); 0 of 921600 pixels differ
+- server found by the name it announces (find test picture): remote picture 10.8 s on the clock of the Pi (11.5 s with starting QEMU); 0 of 921600 pixels differ
+- server by its name on the local network (test-computer.local): remote picture 6.8 s on the clock of the Pi (7.4 s with starting QEMU); 0 of 921600 pixels differ
+- server by its name in the DNS (computer.example): remote picture 7.1 s on the clock of the Pi (8.0 s with starting QEMU); 0 of 921600 pixels differ
+- the short name, without .local (test-computer): remote picture 11.5 s on the clock of the Pi (12.2 s with starting QEMU); 0 of 921600 pixels differ
 - another name is announced: "There is "Test picture", but not "anna""
 - no such name: nobody.local:5900: There is no computer with this name
 
 ## Servers that mean harm
 
-- before the hostile servers: remote picture 10.9 s on the clock of the Pi (11.7 s with starting QEMU); 0 of 921600 pixels differ
+- before the hostile servers: remote picture 11.3 s on the clock of the Pi (12.1 s with starting QEMU); 0 of 921600 pixels differ
 - a hostile server is refused, and the program goes on. It said: the server closed the connection; Its screen has no size (0x0); Its screen is too large (65535x65535); It draws outside of its screen (64x64 at 60,60 of 64x64); It sends a kind of picture that we did not ask for (15); Its picture is damaged; Its picture is longer than it can be; the size of its screen changes without end
 - a server that floods the Pi and never listens, 8 times, then a good one again: picture back after 2.4 s; 0 of 921600 pixels differ
-- memory: 73084 KB before all of them, 68348 KB after
+- memory: 77792 KB before all of them, 68288 KB after
 
 ## Wi-Fi
 
 - vnc.txt as it comes: "Fill in wifi, wifi\_password and wifi\_country"
 - no network has this name: "Its name in vnc.txt has to be exact"
-- a network with this name is switched on: picture back after 11.8 s; 0 of 921600 pixels differ
+- a network with this name is switched on: picture back after 10.4 s; 0 of 921600 pixels differ
 - the network is switched off while the picture is shown: "The Wi-Fi network is not there"
-- it is switched on again: picture back after 6.8 s; 0 of 921600 pixels differ
+- it is switched on again: picture back after 7.7 s; 0 of 921600 pixels differ
 - the screen says why there is no picture: "The usual reason is a wrong password"
 - a wrong password: the network says "idle; wrong password: message 2 of the handshake is signed with another key; -"
-- the network gets that password: picture back after 12.8 s; 0 of 921600 pixels differ
+- the network gets that password: picture back after 12.9 s; 0 of 921600 pixels differ
 - the password is not in the log
 - a network of this name without a password: "This Wi-Fi network has no WPA2"
 - it never joins an open network; the network says "idle; -; -"
-- a network that hides its name: remote picture 14.1 s on the clock of the Pi (14.6 s with starting QEMU); 0 of 921600 pixels differ
+- a network that hides its name: remote picture 15.0 s on the clock of the Pi (15.4 s with starting QEMU); 0 of 921600 pixels differ
 - a country that is none: "there are no radio rules for wifi\_country = UK. Great Britain is GB"
 - the network changes its keys every 4 s, for 25 s: 1 picture, then the server's picture changes: 0 of 921600 pixels differ; typed, the server got: Shift\_L h e l l o space p i minus 7
 - the chip does not answer: "The Wi-Fi chip does not answer"
 
 ## The same card in a Raspberry Pi 3 Model A+
 
-- the same card in a Raspberry Pi 3 Model A+, over its Wi-Fi: remote picture 22.2 s on the clock of the Pi (22.8 s with starting QEMU); 0 of 921600 pixels differ
+- the same card in a Raspberry Pi 3 Model A+, over its Wi-Fi: remote picture 18.0 s on the clock of the Pi (18.5 s with starting QEMU); 0 of 921600 pixels differ
 - rpi-vnc-openwrt on a Raspberry Pi 3 Model A Plus Rev 1.0
 - typed "Hello pi-7" on the Pi, the server got: Shift\_L h e l l o space p i minus 7
 - tablet in the last corner of the monitor, 1279 719: the server's pointer is at 1279 719
 - programs on the Pi that wait for somebody: 0 tcp, 0 udp, 0 udplite, 0 raw, 0 packet
-- three more starts: the remote picture after 22.1, 15.9, 15.2 s
+- three more starts: the remote picture after 16.6, 15.8, 13.9 s
 
 ## The same card in a Raspberry Pi 3 Model B
 
@@ -187,20 +189,27 @@ and its firmware needs some seconds more before Linux starts.
 - the mouse clicks on "Cable" in the dock: its window is in front
 - the network goes: the desktop stays and says so
 - the network is back: connected again, and the desktop is still there, as somebody was using it
-- desktop and remote screen of 1920x1080: 114012 KB of 1867 MB in use, 110908 KB after going there and back 5 times
+- desktop and remote screen of 1920x1080: 119084 KB of 1867 MB in use, 114252 KB after going there and back 5 times
 
 ## By other tests
 
 - `src/linux/test/try.py`: our program against a played Linux: screens of 16 and 32 bits, with red first or last, turned by 90, 180 and 270 degrees; keyboards, mice and touch screens that come and go; settings that are wrong. 68 of 68 are right.
 - A display of 720x1280 whose driver comes 28 seconds late (as the Touch Display 2 may do): the picture is there, 0 pixels differ.
-- The drivers of the Touch Display 2 load in the kernel of the card.
+- The drivers of both official touch displays load in the kernel of the card.
 - The fault of the Raspberry Pi 3's processor (erratum 843419): `tools/a53.py` finds no place for it any more, neither in the files of the card nor in the memory of the running, emulated 3 Model A+.
 - The page in a browser: `web/build test`, in Chrome on a desktop computer.
 - The same sources, built twice: the same card, byte by byte.
 
+## On a computer that has no time
+
+On 27 December 2026 the complete test ran twice on the card of v2026.12.27 while the computer was overloaded (a load of 45 to 57 on 16 threads): 126 of 128 both times. Three cases failed.
+Two were faults of the test and are repaired: it pulled out the tablet before the slow Pi had read its position, and it gave all its floods together one minute. The third is the time of a start,
+at most 15 seconds: that one needs a computer that is not busy. The system on the card of today is the same, byte by byte.
+
 ## Not tested
 
 - Anything on a real Raspberry Pi: its firmware with this card, HDMI, speed, heat, days of use.
+- A 3 Model B+: QEMU has none. A 3 Model B has only started, because its network port is not in QEMU.
 - The official touch displays: QEMU has no DSI socket.
-- The Wi-Fi chip of a real Pi. The one here is played by our own addition to QEMU, for the 3 Model A+. The network ports of a 3 Model B and B+ are not in QEMU at all.
+- The Wi-Fi chip of a real Pi. The one here is played by our own addition to QEMU, for the 3 Model A+.
 - A real Mac. The test computer plays the login of one.
