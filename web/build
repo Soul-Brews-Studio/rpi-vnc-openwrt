@@ -3,12 +3,13 @@
 #
 #   web/build                 all: the emulator, if it is not there yet (once, and that takes long), then the page
 #   web/build emulator        only QEMU 11.2: as WebAssembly for the page, and for this computer, to start the Pi before it is saved
-#   web/build page            only the page, .work/web-out/: after a new card, or a change in this folder
+#   web/build page            only the page, .work/web-out/: after a new card, or a change in this folder. After one in patches/: web/build
 #   web/build serve [PORT]    shows it on this computer: http://127.0.0.1:6640/
 #   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, two minutes;
 #                             test plain: from a server that does not send the headers for threads
 #
-# It needs docker, curl and awk; for "test" also node and Chrome. CARD=path of the card image, if it is not .work/out/rpi-vnc-openwrt.img
+# It needs docker, curl, awk and patch, and Python for "serve" and "test"; for "test" also node and Chrome.
+# CARD=path of the card image, if it is not .work/out/rpi-vnc-openwrt.img
 set -euo pipefail
 web=$(cd "$(dirname "$0")" && pwd)
 top=$(dirname "$web")

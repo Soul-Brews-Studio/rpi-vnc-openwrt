@@ -312,7 +312,7 @@ async function threads() {                                      // a browser giv
 }
 
 if (!await threads().catch(() => false)) {
-  state.textContent = 'The browser gives this page no threads. Open it over https, or with serve.py on the computer it lies on. A server can also send the headers Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy.';
+  state.textContent = 'The browser gives this page no threads. Open it over https, or with serve.py on the computer it lies on. If it is open that way already, its server has to send the headers Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy itself.';
 } else if (!matchMedia('(pointer: coarse)').matches) {
   go();
 } else {                                                       // a phone or a tablet: it may be too small, and pay for each MB
