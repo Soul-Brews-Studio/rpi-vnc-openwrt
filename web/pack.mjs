@@ -1,4 +1,4 @@
-// Makes the large files of the page small for their way to the browser: node pack.mjs WORK OUT
+// Makes the large files of the page small for their way to the browser: node pack.mjs OUT.gz FILE...   (one behind the other)
 //
 // gzip sees only 32 KB back, but the memory of a computer has the same things in places that are far apart: the picture of the monitor is in
 // it five times, and parts of the SD card. So long copies are taken out before gzip, and unpack.js puts them back.
@@ -57,20 +57,9 @@ function pack(d) {
   return Buffer.concat([new Uint8Array(new Uint32Array([n, records.length / 3, ...records]).buffer), ...parts]);
 }
 
-const [work, out] = process.argv.slice(2);
-const read = name => readFileSync(`${work}/${name}`);
-const write = (name, d) => {
-  const packed = gzipSync(d, { level: 9 });
-  writeFileSync(`${out}/${name}.gz`, packed);
-  console.log(`${name}.gz: ${(packed.length / 1e6).toFixed(1)} MB`);
-  return packed;
-};
-for (const [name, parts] of [['pi', [read('card/card.img'), read('card/state')]], ['card', [read('card/card.img')]]]) {
-  const d = Buffer.concat(parts), packed = write(name, pack(d)), test = new Unpack();
-  for (let i = 0, all = gunzipSync(packed); i < all.length; i += 65521) test.give(all.subarray(i, i + 65521));
-  if (Buffer.compare(d, Buffer.from(test.whole.buffer))) throw new Error(`${name}: it does not come back as it was`);
-}
-write('kernel8.img', read('card/kernel8.img'));
-write('tree.dtb', read('card/tree.dtb'));
-write('qemu-system-aarch64.wasm', read('qemu/out-jit/qemu-system-aarch64.wasm'));
-writeFileSync(`${out}/words.txt`, read('card/words.txt'));
+const [out, ...files] = process.argv.slice(2);
+const d = Buffer.concat(files.map(f => readFileSync(f))), packed = gzipSync(pack(d), { level: 9 }), test = new Unpack();
+for (let i = 0, all = gunzipSync(packed); i < all.length; i += 65521) test.give(all.subarray(i, i + 65521));
+if (Buffer.compare(d, Buffer.from(test.whole.buffer))) throw new Error(`${out}: it does not come back as it was`);
+writeFileSync(out, packed);
+console.log(`${out.split('/').at(-1)}: ${(packed.length / 1e6).toFixed(1)} MB`);

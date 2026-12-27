@@ -5,6 +5,7 @@
 #                      nothing it is made of has changed; the image is made each time)
 #   ./build tools      the docker image with QEMU and all that OpenWrt's image builder wants; QEMU gets compiled, once
 #   ./build openwrt    OpenWrt's image builder and its compiler (SDK), and the sources of Cat Lab OS
+#   ./build cat-lab    only the sources of Cat Lab OS: "web/build emulator" needs no more than these
 #   ./build program    our program, for cable and for Wi-Fi: .work/viewer/cable and wifi (again, when a source is newer)
 #   ./build drivers    those of the official touch displays that OpenWrt does not have: .work/drivers/*.ko
 #   ./build image      .work/out/rpi-vnc-openwrt.img, with the program and the files of image/ and card/ as they are now
@@ -75,6 +76,10 @@ unpack() {                                                     # unpack NAME FIL
 openwrt() {
   unpack ib4 "${builder4[@]}"
   unpack sdk "${sdk[@]}"
+  cat_lab
+}
+
+cat_lab() {
   local at=$work/cat-lab is
   if [ ! -e "$at" ]; then
     [ -d "$at.new/.git" ] || git clone -q "$cat_lab" "$at.new"
@@ -124,10 +129,11 @@ mkdir -p "$work"
 case "${1:-all}" in
   tools) tools ;;
   openwrt) openwrt ;;
+  cat-lab) cat_lab ;;
   program) program ;;
   drivers) drivers ;;
   image) drivers; image ;;
   shell) shift; in_tools -t -- "${@:-bash}" ;;
   all) tools; openwrt; program; drivers; image ;;
-  *) sed -n '2,14p' "$0"; exit 2 ;;
+  *) sed -n '2,15p' "$0"; exit 2 ;;
 esac
