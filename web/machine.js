@@ -67,14 +67,15 @@ async function come(f) {
 // All files at the same time. Each is unpacked while it comes in
 async function load() {
   const answers = await Promise.all(FILES.map(come));
-  const all = answers.reduce((n, r) => n + Number(r.headers.get('Content-Length')), 0);
+  const sizes = answers.map(r => Number(r.headers.get('Content-Length')));
+  const all = sizes.includes(0) ? 0 : sizes.reduce((n, size) => n + size);     // 0: nobody knows, a server need not say it
   let done = 0;
   const streams = answers.map((r, i) => {
     const counted = r.body.pipeThrough(new TransformStream({
       transform(part, to) {
         done += part.length;
-        progress(done / all);
-        state.textContent = `Loading a whole Raspberry Pi: ${(done / 1e6).toFixed(0)} of ${(all / 1e6).toFixed(0)} MB`;
+        progress(all ? done / all : null);
+        state.textContent = `Loading a whole Raspberry Pi: ${(done / 1e6).toFixed(0)}${all ? ` of ${(all / 1e6).toFixed(0)}` : ''} MB`;
         to.enqueue(part);
       },
     }));

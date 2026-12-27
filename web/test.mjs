@@ -70,6 +70,7 @@ async function visit() {
     && await ask('(async () => { const i = new Image(); i.src = getComputedStyle(document.getElementById("first")).backgroundImage.slice(5, -2); await i.decode(); return i.width + "x" + i.height; })()') === '1280x720',
     'the kitten is there at once', passed());
   await shot('1-kitten');
+  if (how === 'broken') check(await until('/: \\d+ MB$/.test(state.textContent)', 40), 'it says how much is there, when the server does not say how much will come', await ask('state.textContent'));
   await need(await until('document.getElementById("first").hidden && window.measured.picture', 60), 'the Pi draws its own picture', passed());
   const many = await ask(colours);
   check(many > 5000, 'and that is its desktop', `${many} colours; the kitten in ink has some hundred`);

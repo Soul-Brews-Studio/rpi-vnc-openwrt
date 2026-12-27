@@ -27,7 +27,7 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 class Broken(Pages):
     """pi.gz breaks off after a third, then there is no answer, then "busy", then it goes on from there. The emulator falls silent after a third, and
     then comes from its beginning, as from a server that does not know ranges. start.txt says nothing at first, then it comes whole, but without
-    an end, and then there is nothing left to send. And each answer gives the file another date."""
+    its size and an end, and then there is nothing left to send. And each answer gives the file another date."""
     asked = collections.Counter()
 
     def do_GET(self):
