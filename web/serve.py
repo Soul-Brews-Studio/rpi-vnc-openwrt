@@ -26,7 +26,8 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 
 class Broken(Pages):
     """pi.gz breaks off after a third, then there is no answer, then "busy", then it goes on from there. The emulator falls silent after a third, and
-    then comes from its beginning, as from a server that does not know ranges. start.txt says nothing at all at first."""
+    then comes from its beginning, as from a server that does not know ranges. start.txt says nothing at first, then it comes whole, but without
+    an end, and then there is nothing left to send."""
     asked = collections.Counter()
 
     def do_GET(self):
@@ -35,6 +36,15 @@ class Broken(Pages):
         turn = self.asked[name]
         if name == "start.txt" and turn == 1:
             time.sleep(60)
+        elif name == "start.txt" and turn < 4:
+            whole = pathlib.Path(self.translate_path(self.path)).read_bytes()
+            self.send_response(200 if turn == 2 else 416)
+            if turn == 3:
+                self.send_header("Content-Range", f"bytes */{len(whole)}")
+            self.end_headers()
+            if turn == 2:
+                self.wfile.write(whole)
+                time.sleep(60)
         elif name not in ("pi.gz", "qemu-system-aarch64.wasm.gz"):
             super().do_GET()
         elif name == "pi.gz" and turn == 3:

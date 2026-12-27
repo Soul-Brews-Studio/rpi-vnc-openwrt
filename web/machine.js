@@ -29,6 +29,10 @@ async function come(f) {
   const ask = async cache => {
     stop = new AbortController();
     const r = await wait(fetch(f, { cache, signal: stop.signal, headers: at ? { Range: `bytes=${at}-` } : {} }));
+    if (r.status === 416 && r.headers.get('Content-Range') === `bytes */${at}`) {     // it was all there, only its end was missing
+      reader = new Response('').body.getReader();
+      return r;
+    }
     const changed = r.ok && day !== undefined && day !== r.headers.get('Last-Modified');
     if (!r.ok && r.status < 500 || changed) left = 0;          // that does not get better
     if (!r.ok) throw new Error(`${f}: ${r.status}`);

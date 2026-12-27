@@ -109,7 +109,7 @@ console.log(`      ${await ask('state.textContent')}`);
 check(await ask('document.getElementById("off").hidden'), 'the emulator runs', await ask('JSON.stringify(measured)'));
 if (how === 'broken') {
   const times = ['pi.gz', 'qemu-system-aarch64.wasm.gz', 'start.txt'].map(f => asked.filter(u => u.endsWith(`/${f}`)).length);
-  check(times.join() === '4,2,2', 'a download that breaks off, gets no answer or falls silent goes on', `asked ${times.join(', ')} times`);
+  check(times.join() === '4,2,3', 'a download that breaks off, gets no answer or falls silent goes on', `asked ${times.join(', ')} times`);
   for (const w of wrong) if (w.startsWith('Failed to load resource')) wrong.delete(w);     // the bad day of the server, not of the page
 }
 const others = asked.filter(u => !u.startsWith(new URL(url).origin) && !/^(data|blob):/.test(u));
