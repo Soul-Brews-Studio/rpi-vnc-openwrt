@@ -44,7 +44,7 @@ loads about 25 MB, and nothing is installed.
 
 </details>
 
-Everything here was recorded on an emulated Raspberry Pi 4 (QEMU), with our own test computer as the other one. The kitten is AI-made.
+Everything here was recorded on an emulated Raspberry Pi 4 (QEMU), with our own test computer as the other one; the Wi-Fi password on an emulated 3 A+. The kitten is AI-made.
 
 **This is a lab experiment, and it has only run on emulated boards (QEMU), never on a real Raspberry Pi.** If you try it on one, please open an
 issue and say how it went. [What was tested](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/pictures/tested.md)
