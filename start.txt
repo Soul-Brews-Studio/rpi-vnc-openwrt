@@ -1,0 +1,51 @@
+[    1.150636] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 0 config (0 80)
+[    1.150728] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 1 config (0 81)
+[    1.150821] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.150913] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 3 config (0 83)
+[    1.151006] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.151099] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.151191] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.151284] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 7 config (0 87)
+[    1.154151] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.154259] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 2 config (0 82)
+[    1.154314] leds-gpio leds: probe with driver leds-gpio failed with error -5
+[    1.279567] brcm-pcie fd500000.pcie: failed attempt to enter ssc mode
+[    1.368394] bcm2835-power bcm2835-power: ASB register ID returned 0x00000000
+[    1.572399] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.572551] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 5 config (0 85)
+[    1.572665] reg-fixed-voltage regulator-cam1: setup of GPIO (default) failed: -5
+[    1.572763] reg-fixed-voltage regulator-cam1: error -EIO: can't get GPIO
+[    1.572859] reg-fixed-voltage regulator-cam1: probe with driver reg-fixed-voltage failed with error -5
+[    1.573985] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.574138] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 6 config (0 86)
+[    1.574250] reg-fixed-voltage regulator-sd-vcc: setup of GPIO (default) failed: -5
+[    1.574350] reg-fixed-voltage regulator-sd-vcc: error -EIO: can't get GPIO
+[    1.574446] reg-fixed-voltage regulator-sd-vcc: probe with driver reg-fixed-voltage failed with error -5
+[    1.575478] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.575630] raspberrypi-exp-gpio soc:firmware:gpio: Failed to get GPIO 4 config (0 84)
+[    1.575741] gpio-regulator regulator-sd-io-1v8: setup of GPIO (default) failed: -5
+[    1.575841] gpio-regulator regulator-sd-io-1v8: probe with driver gpio-regulator failed with error -5
+Please press Enter to activate this console.
+[  10.6] rpi-vnc-openwrt on a Raspberry Pi 4 Model B
+[  10.6] monitor: 1280x720
+[  10.9] input: QEMU QEMU USB Tablet (points at a place)
+[  10.9] input: QEMU QEMU USB Keyboard (keyboard)
+[  11.4] network: Ethernet, cable in, address none
+Interface 'loopback' is enabled
+Interface 'loopback' is setting up now
+Interface 'loopback' is now up
+Network device 'eth0' link is up
+Interface 'net' is enabled
+Interface 'net' has link connectivity 
+Interface 'net' is setting up now
+Network device 'lo' link is up
+Interface 'loopback' has link connectivity 
+net (133): udhcpc: started, v1.37.0
+net (133): udhcpc: broadcasting discover
+net (133): udhcpc: broadcasting select for 192.0.2.10, server 192.0.2.1
+net (133): udhcpc: lease of 192.0.2.10 obtained from 192.0.2.1, lease time 86400
+Interface 'net' is now up
+[  13.9] network: Ethernet, cable in, address 192.0.2.10
+[  16.2] on the screen: Looking for a screen to show: Asking the network for VNC servers
+[  16.2] no picture: No VNC server has announced itself on this network yet. Not every one does that: then write its address into vnc.txt
+[  16.7] on the screen: Looking for a screen to show: No VNC server has announced itself on this network yet. Not every one does that: then write its address into vnc.txt

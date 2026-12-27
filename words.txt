@@ -1,0 +1,1 @@
+console=ttyAMA0,115200 quiet fbcon=map:1 root=PARTUUID=4f575254-02 rootfstype=squashfs rootwait init=/usr/lib/catlab/first panic=5 sysctl.kernel.sysrq=0 ipv6.disable=1
