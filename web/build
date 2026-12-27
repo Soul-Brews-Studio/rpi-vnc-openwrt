@@ -6,7 +6,7 @@
 #   web/build page            only the page, .work/web-out/: after a new card, or a change in this folder. After one in patches/: web/build
 #   web/build serve [PORT]    shows it on this computer: http://127.0.0.1:6640/
 #   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, two minutes;
-#                             test plain: from a server that does not send the headers for threads
+#                             test plain: from a server that does not send the headers for threads; test broken: and that breaks off downloads
 #
 # It needs docker, curl, awk and patch, and Python for "serve" and "test"; for "test" also node and Chrome.
 # CARD=path of the card image, if it is not .work/out/rpi-vnc-openwrt.img
@@ -108,7 +108,7 @@ page() {
 serve() { echo "http://127.0.0.1:${1:-6640}/"; exec python3 -I "$web/serve.py" "$out" "${1:-6640}"; }
 
 try() {
-  python3 -I "$web/serve.py" "$out" 6641 $([ "${1:-}" != plain ] || echo plain) 2> /dev/null &
+  python3 -I "$web/serve.py" "$out" 6641 $(case ${1:-} in plain | broken) echo "$1" ;; esac) 2> /dev/null &
   trap "kill $!" EXIT
   node --experimental-websocket "$web/test.mjs" "$mine/test" http://127.0.0.1:6641/ "$@"
 }
