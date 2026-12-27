@@ -527,11 +527,28 @@ def desk(pi):                                                  # the desktop und
     windows = {"network": (24, 480), "address": (632, 40), "server": (76, 118), "picture": (850, 420), "about": (400, 150)}
     dock = {"network": (526, 639), "address": (602, 639), "server": (678, 639), "picture": (754, 639)}
 
-    def front(at):                                             # is there a window with its red button lit, which only the first one has? Its place
-        time.sleep(0.4)
+    def colours(*places):                                      # of the monitor, now
         pi.run("shot", pi.dir / "look.png")
-        x, y = at
-        return pi.exec(f"/usr/bin/python3 -I -c 'from PIL import Image; print(Image.open(\"/pi/shown.png\").convert(\"RGB\").getpixel(({x + 18}, {y + 19})))'").strip() == "(255, 95, 87)"
+        return json.loads(pi.exec("/usr/bin/python3 -I -c 'from PIL import Image; i = Image.open(\"/pi/shown.png\").convert(\"RGB\"); "
+                                  f"print([list(i.getpixel(p)) for p in {places}])'"))
+
+    def until(sees, seconds=10):                               # looks again and again: a Pi on a busy computer takes a while
+        end = time.monotonic() + seconds
+        while not (good := sees()) and time.monotonic() < end:
+            time.sleep(0.1)
+        return good
+
+    def lit(at):                                               # a window with its red button lit, which only the first one has? Its place
+        return colours((at[0] + 18, at[1] + 19)) == [[255, 95, 87]]
+
+    def front(at):
+        return until(lambda: lit(at))
+
+    def arrived(x, y):                                         # the pointer: a black arrow with a white edge
+        def sees():
+            edge, inside = colours((x - 1, y + 5), (x + 1, y + 5))
+            return min(edge) > 250 and max(inside) < 40
+        return until(sees)
 
     def click(x, y):
         pi.run("point", x, y)
@@ -582,7 +599,7 @@ print(i.getpixel((5, 5)) == i.getpixel((1270, 700)) == 255, sum(h[:60]) > 3000)'
     pi.shot("window-about")
     pi.say(good, "the kitten opens the menu, \"About Cat Lab OS\" its window")
     click(418, 169)
-    pi.say(not front(windows["about"]) and front(windows["picture"]), "its red button closes it")
+    pi.say(until(lambda: not lit(windows["about"]) and lit(windows["picture"])), "its red button closes it")
 
     shows("a click on \"Show it\"", lambda: click(926, 598))
     pi.shot("remote")
@@ -599,20 +616,23 @@ print(i.getpixel((5, 5)) == i.getpixel((1270, 700)) == 255, sum(h[:60]) > 3000)'
 
     mice = pi.count(r"input: .*\(mouse\)")
     pi.run("point", 640, 360)
+    good = arrived(640, 360)                                   # or the tablet is gone before the Pi has read that
     pi.run("unplug", "tablet")
     pi.run("plug", "mouse")
     pi.wait("mouse", r"input: .*\(mouse\)", 15, mice)
     time.sleep(0.5)
-    pi.run("move", -240, -221)                                 # to 400, 139: the title of the first window
+    pi.run("move", -240, -221)                                 # to the title of the first window
+    good &= arrived(400, 139)
     button(True)
     pi.run("move", 100, -30)
     pi.run("move", 100, -30)
-    good = front((276, 58))
+    good &= arrived(600, 79) and front((276, 58))
     button(False)
     pi.run("move", 0, 300)
-    pi.say(good and front((276, 58)), "a USB mouse drags the window 200 to the right and 60 up; then it stays there")
+    pi.say(good and arrived(600, 379) and lit((276, 58)), "a USB mouse drags the window 200 to the right and 60 up; then it stays there")
     pi.shot("dragged")
-    pi.run("move", -74, 260)                                   # from 600, 379 to the first icon
+    pi.run("move", -74, 260)                                   # to the first icon
+    arrived(526, 639)
     pi.run("click", "left")
     pi.say(front(windows["network"]), f"the mouse clicks on \"Cable\" in the dock: its window is in front")
 

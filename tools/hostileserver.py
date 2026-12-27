@@ -65,5 +65,7 @@ def quietly(s, turn):
 
 
 listen = socket.create_server(("10.0.2.2", 5900))
+# Linux would give a connection that nobody reads from more and more memory, some MB. How soon the viewer notices would then depend on this computer
+listen.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 131072)
 while True:
     threading.Thread(target=quietly, args=(listen.accept()[0], next(turns)), daemon=True).start()
