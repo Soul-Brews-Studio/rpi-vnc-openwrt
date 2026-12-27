@@ -1,6 +1,6 @@
 // Tries the page in a Chrome without a window, as a visitor would: the kitten, the desktop, the screen of the demo computer, the keyboard.
 //   node --experimental-websocket test.mjs FOLDER URL [zero | plain | broken]      (web/build test does that; about half a minute)
-// zero: only the start from zero, about two minutes. Pictures of what it saw go to FOLDER.
+// zero: only the start from zero, a minute or two. Pictures of what it saw go to FOLDER.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 

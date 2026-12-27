@@ -5,7 +5,7 @@
 #   web/build emulator        only QEMU 11.2: as WebAssembly for the page, and for this computer, to start the Pi before it is saved
 #   web/build page            only the page, .work/web-out/: after a new card, or a change in this folder. After one in patches/: web/build
 #   web/build serve [PORT]    shows it on this computer: http://127.0.0.1:6640/
-#   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, two minutes;
+#   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, a minute or two;
 #                             test plain: from a server that does not send the headers for threads; test broken: and that breaks off downloads
 #
 # It needs docker, curl, awk and patch, and Python for "serve" and "test"; for "test" also node and Chrome.
@@ -39,10 +39,10 @@ END
   mv "$new/qemu.new" "$new/qemu"
 }
 
-wasm() {                                                       # for the page: as in the sister project, with patches/state.patch
+wasm() {                                                       # for the page: as in the sister project, with our patches/
   local here=$sister work=$mine/qemu box tree=$mine/qemu/build/jit patch
   box=rpi-vnc-baremetal-wasm:$(sha256sum < "$sister/Dockerfile" | cut -c1-12)
-  patch=$(sha256sum < "$web/patches/state.patch" | cut -d' ' -f1)
+  patch=$(cat "$web"/patches/*.patch | sha256sum | cut -d' ' -f1)
   mkdir -p "$work/dl"
   eval "$(sed -n '/^fetch()/,/^}/p; /^sources()/,/^}/p; /^licences()/,/^}/p' "$sister/build-qemu.sh")"
   in_box() {
@@ -54,7 +54,7 @@ wasm() {                                                       # for the page: a
   [ "$(cat "$tree/state-made-with" 2> /dev/null)" = "$patch" ] || [ ! -e "$tree/state-made-with" ] || rm "$tree/made-with"     # another patch: unpack QEMU again
   in_box prepare
   if [ ! -e "$tree/state-made-with" ]; then
-    patch -d "$tree" -p1 < "$web/patches/state.patch"
+    cat "$web"/patches/*.patch | patch -d "$tree" -p1
     echo "$patch" > "$tree/state-made-with"
   fi
   in_box compile
@@ -92,6 +92,16 @@ take() {                                                       # in the tool box
   dd if=system.new of=card.img bs=512 seek=$((start + size)) conv=notrunc status=none
 }
 
+small() {                                                      # in the tool box: the large files, for their way to the browser
+  set -euo pipefail
+  cd /work
+  node /web/pack.mjs /out/pi.gz card/card.img card/state
+  node /web/pack.mjs /out/card.gz card/card.img
+  gzip -9nc card/kernel8.img > /out/kernel8.img.gz
+  gzip -9nc card/tree.dtb > /out/tree.dtb.gz
+  gzip -9nc qemu/out-jit/qemu-system-aarch64.wasm > /out/qemu-system-aarch64.wasm.gz
+}
+
 page() {
   local image box
   image=$(realpath "${CARD:-$work/out/rpi-vnc-openwrt.img}") box=$(cat "$work/tools-tag")
@@ -99,9 +109,9 @@ page() {
   in_tools -v "$image:/card.img:ro" "$box" bash -c "$(declare -f take); take"
   [ "$(stat -c %s "$mine/card/card.img")" = $((64 << 20)) ] || { echo "the card has another size than CARD in machine.js" >&2; exit 1; }
   in_tools -v "$mine/saver/qemu:/qemu:ro" "$box" node /web/save-state.mjs /qemu /work/card $size > "$mine/card/log" || { tail -5 "$mine/card/log"; exit 1; }
-  in_tools -v "$out:/out" "$box" node /web/pack.mjs /work /out
-  cp "$web"/{index.html,machine.css,machine.js,cable.js,ticker.js,command.js,unpack.js,headers.js,icon.png,SOURCE.txt} "$sister/../viewer/demo.js" \
-    "$mine"/card/{first.png,start.txt,COPYING.txt,COPYING.linux,LICENCES.txt} "$mine/LICENCES-emulator.txt" "$mine/qemu/out-jit/qemu-system-aarch64.js" "$out"
+  in_tools -v "$out:/out" "$box" bash -c "$(declare -f small); small"
+  cp "$web"/{index.html,machine.css,machine.js,come.js,unpack.js,network.js,cable.js,ticker.js,hands.js,command.js,headers.js,icon.png,SOURCE.txt} "$sister/../viewer/demo.js" \
+    "$mine"/card/{first.png,start.txt,words.txt,COPYING.txt,COPYING.linux,LICENCES.txt} "$mine/LICENCES-emulator.txt" "$mine/qemu/out-jit/qemu-system-aarch64.js" "$out"
   (cd "$out" && du -ch --apparent-size -- *.gz *.js | tail -1; sha256sum -- *.gz)
 }
 
