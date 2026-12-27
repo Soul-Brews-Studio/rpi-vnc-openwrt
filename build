@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # rpi-vnc-openwrt: from the sources and OpenWrt's packages to the image for an SD card. One command, no hand steps.
 #
-#   ./build            tools + openwrt + program + drivers + image (each step is skipped when its result is already there)
+#   ./build            tools + openwrt + program + drivers + image (a step is skipped when its result is there and
+#                      nothing it is made of has changed; the image is made each time)
 #   ./build tools      the docker image with QEMU and all that OpenWrt's image builder wants; QEMU gets compiled, once
 #   ./build openwrt    OpenWrt's image builder and its compiler (SDK), and the sources of Cat Lab OS
 #   ./build program    our program, for cable and for Wi-Fi: .work/viewer/cable and wifi (again, when a source is newer)
@@ -59,33 +60,45 @@ commit() {
 }
 
 unpack() {                                                     # unpack NAME FILE SHA256: from OpenWrt to .work/openwrt/NAME
-  [ ! -e "$work/openwrt/$1" ] || return 0
-  local file=$work/openwrt/download/${2##*/} new=$work/openwrt/$1.new
+  local at=$work/openwrt/$1 file=$work/openwrt/download/${2##*/} new=$work/openwrt/$1.new
+  [ ! -L "$at" ] && [ "$(cat "$at/made-with" 2> /dev/null)" != "$3" ] || return 0      # there, and of this version. A link is your own doing
   mkdir -p "$work/openwrt/download"
   [ -f "$file" ] || { curl -fL -o "$file.part" "$openwrt/$2" && mv "$file.part" "$file"; }
   echo "$3  $file" | sha256sum -c --quiet || exit 1
+  rm -rf "$new" "$at"
   mkdir -p "$new"
   in_tools -- tar -xf "/work/openwrt/download/${2##*/}" -C "/work/openwrt/$1.new" --strip-components=1
-  mv "$new" "$work/openwrt/$1"
+  echo "$3" > "$new/made-with"
+  mv "$new" "$at"
 }
 
 openwrt() {
   unpack ib4 "${builder4[@]}"
   unpack sdk "${sdk[@]}"
-  if [ ! -e "$work/cat-lab" ]; then
-    [ -d "$work/cat-lab.new/.git" ] || git clone -q "$cat_lab" "$work/cat-lab.new"
-    git -C "$work/cat-lab.new" -c advice.detachedHead=false checkout -q "$cat_lab_commit"
-    mv "$work/cat-lab.new" "$work/cat-lab"
+  local at=$work/cat-lab is
+  if [ ! -e "$at" ]; then
+    [ -d "$at.new/.git" ] || git clone -q "$cat_lab" "$at.new"
+    git -C "$at.new" -c advice.detachedHead=false checkout -q "$cat_lab_commit"
+    mv "$at.new" "$at"
   fi
+  local its=(git --git-dir="$at/.git" --work-tree="$at" -c advice.detachedHead=false)      # never the repository around .work/
+  is=$("${its[@]}" rev-parse HEAD 2> /dev/null || echo unknown)
+  [ "$is" != "$cat_lab_commit" ] || return 0
+  if [ -L "$at" ]; then echo ".work/cat-lab is your own link: Cat Lab OS at commit $is, not $cat_lab_commit" >&2; return; fi
+  echo "Cat Lab OS in .work/cat-lab goes from commit $is to $cat_lab_commit. To build with another one, make .work/cat-lab a link to it" >&2
+  "${its[@]}" cat-file -e "$cat_lab_commit^{commit}" 2> /dev/null || "${its[@]}" fetch -q origin
+  "${its[@]}" checkout -q "$cat_lab_commit"
 }
 
 program() {
-  local newer=
-  if [ -x "$work/viewer/cable" ] && [ -x "$work/viewer/wifi" ]; then
-    newer=$(find -L "$lab/src" "$work/cat-lab/src" -type f -newer "$work/viewer/cable" -print -quit)
+  local at=$work/viewer made="${sdk[1]}" newer
+  if [ -x "$at/cable" ] && [ -x "$at/wifi" ] && [ "$(cat "$at/made-with" 2> /dev/null)" = "$made" ]; then
+    newer=$(find -L "$lab/src" "$work/cat-lab/src" -type f -newer "$at/cable" -print -quit)
     [ -n "$newer" ] || return 0
   fi
+  mkdir -p "$lab/.work"                                        # where the next line puts it: /lab itself is read-only
   in_tools -v "$work:/lab/.work" -- /lab/src/linux/build
+  echo "$made" > "$at/made-with"
 }
 
 drivers() {

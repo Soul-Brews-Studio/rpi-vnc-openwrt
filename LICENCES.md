@@ -23,7 +23,7 @@ project that it was made from.
 | In the program | Licence | Source |
 |---|---|---|
 | the Linux side and the start scripts | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt |
-| the viewer and the desktop of Cat Lab OS | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal at `9da0700`, its folders `src/core` and `src/art` and the file `src/pi/view.cpp`, not changed. Nothing of Circle is in it. |
+| the viewer and the desktop of Cat Lab OS | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal at `9da0700`, its folders `src/core` and `src/art` and the files `src/pi/view.cpp` and `src/pi/pi.h`, not changed. Nothing of Circle is in it. |
 | zlib 1.4: unpacks the pictures | zlib | https://github.com/madler/zlib/releases/tag/v1.4 |
 | the letters on the monitor: Inter 4.1, regular and semibold | SIL Open Font License 1.1 | https://github.com/rsms/inter |
 | the large pictures of the kitten | GPL-3.0-or-later, as far as anybody can own them: they are AI-generated | `src/art` of rpi-vnc-baremetal |

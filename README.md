@@ -44,7 +44,7 @@ loads about 25 MB, and nothing is installed.
 
 </details>
 
-Everything here was recorded on an emulated Raspberry Pi 4 (QEMU), with our own test computer as the other one. The kitten is AI-made.
+Everything here was recorded on an emulated Raspberry Pi 4 (QEMU), with our own test computer as the other one; the Wi-Fi password on an emulated 3 A+. The kitten is AI-made.
 
 **This is a lab experiment, and it has only run on emulated boards (QEMU), never on a real Raspberry Pi.** If you try it on one, please open an
 issue and say how it went. [What was tested](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/pictures/tested.md)
@@ -92,7 +92,7 @@ the remote screen.
 ## Try it without a Pi
 
 You need Linux on a 64-bit x86 processor, with git, curl, Python and a docker that has buildx. [just](https://just.systems) is only for the short
-commands: each recipe is one line around `./build`, `./run` or `./prove`.
+commands: each recipe but `pack` is one line around `./build`, `./run` or `./prove`.
 
 ```
 just build     # OpenWrt's packages, our program, the card; the first time it also compiles QEMU
@@ -106,7 +106,7 @@ If this computer is in a [Tailscale](https://tailscale.com) network with HTTPS c
 **everybody in that network who opens it controls the emulated Pi**. `just up --only LOGIN` lets in one login only.
 
 **In a web browser:** `web/build` makes [the page](https://soul-brews-studio.github.io/rpi-vnc-openwrt/) with the emulated Raspberry Pi 4 (QEMU as
-WebAssembly). It is a folder of files for any web server with https; without https a browser shows it only on the computer it lies on
+WebAssembly); it also needs `awk` and `patch`. The page is a folder of files for any web server with https; without https a browser shows it only on the computer it lies on
 (`web/build serve`). So far only Chrome on a desktop computer was tried. [web/](web/)
 
 ## Not encrypted
@@ -134,7 +134,7 @@ is packed and can only be read, so you may simply pull the plug. For repairs the
 | [image/packages](image/packages), [image/without](image/without) | which parts of OpenWrt are on the card, and which are not |
 | [image/drivers](image/drivers) | the drivers of the official touch displays that OpenWrt does not have |
 | [image/root/](image/root) | our own files in the system: the start, from the first picture to the viewer |
-| [tools/make-image.sh](tools/make-image.sh) | makes the card out of all this. The same sources make the same card, byte by byte |
+| [tools/make-image.sh](tools/make-image.sh) | makes the card out of all this. The same sources and the same packages of OpenWrt make the same card, byte by byte |
 | [tools/a53.py](tools/a53.py) | OpenWrt's kernel for the Pi 4 runs on the Pi 3, too: this steps around a fault of the older processor |
 | [run](run), [prove](prove) | the emulated Pi, and the tests that use it |
 | [web/](web) | the page |

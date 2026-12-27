@@ -1,5 +1,5 @@
 # rpi-vnc-openwrt: a Raspberry Pi that is only a screen, on OpenWrt: first a kitten, then the desktop of Cat Lab OS, or another computer's.
-# Every recipe is a line around ./build, ./run or ./prove. Without just (https://just.systems), call those.
+# Every recipe but pack is a line around ./build, ./run or ./prove. Without just (https://just.systems), call those.
 
 set positional-arguments
 
