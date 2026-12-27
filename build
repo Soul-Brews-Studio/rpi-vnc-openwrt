@@ -9,8 +9,8 @@
 #   ./build image      .work/out/rpi-vnc-openwrt.img, with the program and the files of image/ and card/ as they are now
 #   ./build shell      a shell in the tool box
 #
-# Everything lands in .work/ next to this script. Nothing is installed on the host. It needs git, docker with buildx, and an x86 processor
-# with 64 bits (OpenWrt's compiler is made for that one). BUILD_MEMORY=4g: "tools" does not take more memory than that.
+# Everything lands in .work/ next to this script. Nothing is installed on the host. It needs git, curl, docker with buildx, and an x86
+# processor with 64 bits (OpenWrt's compiler is made for that one). BUILD_MEMORY=4g: "tools" does not take more memory than that.
 set -euo pipefail
 lab=$(cd "$(dirname "$0")" && pwd)
 work=${RPI_VNC_WORK:-$lab/.work}

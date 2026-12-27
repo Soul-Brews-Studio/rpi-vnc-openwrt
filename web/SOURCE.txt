@@ -17,8 +17,9 @@ qemu-system-aarch64.wasm.gz, qemu-system-aarch64.js
 
 pi.gz, card.gz, kernel8.img.gz, tree.dtb.gz, words.txt
   The SD card of rpi-vnc-openwrt, packed by web/pack.mjs: Linux and OpenWrt 25.12.7 (GNU GPL version 2, and others), and our viewer (GNU GPL
-  version 3 or later). LICENCES.txt has the whole list and the way to the sources; the texts are in COPYING.txt and COPYING.linux. It names files
-  "on the card" that are not here: the firmware for the chips of a real Raspberry Pi, and the list of licences for that.
+  version 3 or later). LICENCES.txt has the whole list and the way to the sources. The texts are in COPYING.txt (version 3) and
+  LICENCES-emulator.txt (version 2); COPYING.linux is the note of Linux about its licence. The list names files "on the card" that are not here:
+  the firmware for the chips of a real Raspberry Pi, and the licences for that.
   pi.gz has behind the card the memory of this Pi, as it was when its desktop was on the screen (web/save-state.mjs), and
   start.txt what came out of its serial port until then. words.txt: what Linux is told at its start.
 

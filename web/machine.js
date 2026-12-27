@@ -312,11 +312,11 @@ async function threads() {                                      // a browser giv
 }
 
 if (!await threads().catch(() => false)) {
-  state.textContent = 'This page needs two headers from its server (Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy): start it with serve.py.';
+  state.textContent = 'The browser gives this page no threads. Open it over https, or with serve.py on the computer it lies on. A server can also send the headers Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy.';
 } else if (!matchMedia('(pointer: coarse)').matches) {
   go();
 } else {                                                       // a phone or a tablet: it may be too small, and pay for each MB
   progress(0);
-  state.textContent = `This loads about ${zero ? 20 : 25} MB and needs up to 1.4 GB of address space: better on a computer than on a phone.`;
+  state.textContent = `This loads about ${zero ? 16 : 25} MB and needs up to 1.4 GB of address space: better on a computer than on a phone.`;
   power.hidden = false;
 }

@@ -51,7 +51,8 @@ cp "$dts"/overlays/{rpi-ft5406,vc4-kms-dsi-ili9881-5inch,vc4-kms-dsi-ili9881-7in
 for f in config.txt vnc.txt; do text $f < /lab/card/$f; done
 list /lab/card/cmdline.txt | sed "s/@DISK@/$disk/" | paste -sd ' ' | tr -d '\n' > "$card/cmdline.txt"
 [ ! -f /lab/LICENCES.md ] || { cat /lab/LICENCES.md; printf '\nThis card was made from commit %s.\n' "$COMMIT"; } | text LICENCES.txt
-text COPYING.txt < /lab/LICENSE
+text COPYING.txt < /lab/LICENSE                                # GPL version 3: our own part
+text COPYING.GPL2.txt < /lab/tools/COPYING.GPL2                # Linux and much of OpenWrt; COPYING.linux only names it
 text LICENCE.cypress < /lab/tools/LICENCE.cypress
 chmod -R a+rX,go-w "$card"
 find "$card" -exec touch -d @$SOURCE_DATE_EPOCH {} +

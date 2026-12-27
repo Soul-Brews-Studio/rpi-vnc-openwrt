@@ -293,7 +293,7 @@ def hostile(pi):
         pi.say(pi.count("rpi-vnc-openwrt on a") == 1, f"a hostile server is refused, and the program goes on. It said: {'; '.join(said)}")
     pi.run("server", "flood")
     for n in range(8):                                         # one by one: how soon depends on how fast this Pi can talk
-        pi.wait(f"end of flood {n + 1}", "does not listen to us", 60, n)
+        pi.wait(f"end of flood {n + 1}", r"ended after \d+ s: the server does not listen to us", 60, n)      # the monitor says it, too
     pi.back("a server that floods the Pi and never listens, 8 times, then a good one again", lambda: pi.run("server", "start"))
     after, end = pi.used(), time.monotonic() + 60
     while after > memory + 4000 and time.monotonic() < end:    # Linux still has parts of the flood on their way
