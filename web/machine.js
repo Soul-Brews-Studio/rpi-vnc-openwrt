@@ -19,9 +19,10 @@ const CARD = 64 << 20;                                         // the size of th
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
 
 // One file as it comes in. When its connection breaks, or is silent for 15 seconds, it goes on from there: 25 MB are a lot for a bad line, and a
-// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up
+// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up. That the parts belong
+// together, gzip proves at the end. A date does not: the computers of one host may give the same file two dates
 async function come(f) {
-  let at = 0, left = 5, skip = 0, day, stop, reader;
+  let at = 0, left = 5, skip = 0, stop, reader;
   const wait = async what => {
     const t = setTimeout(() => stop.abort(new Error(`${f}: nothing comes any more`)), 15000);
     try { return await what; } finally { clearTimeout(t); }
@@ -29,17 +30,13 @@ async function come(f) {
   const ask = async cache => {
     stop = new AbortController();
     const r = await wait(fetch(f, { cache, signal: stop.signal, headers: at ? { Range: `bytes=${at}-` } : {} }));
-    if (r.status === 416 && r.headers.get('Content-Range') === `bytes */${at}`) {     // it was all there, only its end was missing
-      reader = new Response('').body.getReader();
-      return r;
+    const whole = r.status === 416 && at > 0;                  // "there is no more": it was all there, only its end was missing
+    if (!r.ok && !whole) {
+      if (r.status < 500) left = 0;                            // that does not get better
+      throw new Error(`${f}: ${r.status}`);
     }
-    const changed = r.ok && day !== undefined && day !== r.headers.get('Last-Modified');
-    if (!r.ok && r.status < 500 || changed) left = 0;          // that does not get better
-    if (!r.ok) throw new Error(`${f}: ${r.status}`);
-    if (changed) throw new Error('the page has just changed');
-    day = r.headers.get('Last-Modified');
     skip = r.status === 206 ? 0 : at;                          // a server that does not know ranges sends all of it once more
-    reader = r.body.getReader();
+    reader = (whole ? new Response('') : r).body.getReader();
     return r;
   };
   const again = async e => {                                   // after a trouble: the next answer, or the trouble itself
