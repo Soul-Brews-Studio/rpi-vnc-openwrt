@@ -8,7 +8,7 @@ The whole system is a 13 MB download.
 loads about 25 MB, and nothing is installed.
 
 <p align="center"><img src="https://raw.githubusercontent.com/Soul-Brews-Studio/rpi-vnc-openwrt/pictures/power-on.gif" width="100%" alt="Power on: the kitten in ink with a moving bar, the desktop, and then the screen of the other computer"></p>
-<p align="center"><sub><b>Power on, and it finds the other computer.</b> Real speed, on an emulated Raspberry Pi 4</sub></p>
+<p align="center"><sub><b>Power on, and it finds the other computer.</b> Real speed, on an emulated Raspberry Pi 4; two black seconds at the start are left out</sub></p>
 
 <table>
 <tr>
