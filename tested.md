@@ -198,8 +198,9 @@ and its firmware needs some seconds more before Linux starts.
 - The drivers of both official touch displays load in the kernel of the card.
 - The fault of the Raspberry Pi 3's processor (erratum 843419): `tools/a53.py` finds no place for it any more, neither in the files of the card nor in the memory of the running, emulated 3 Model A+.
 - The page in a browser: `web/build test`, in Chrome on a desktop computer.
-- The same sources and packages, built in two folders, one of them a fresh clone: the same card, byte by byte. Up to v2026.12.28 that was not so: four drivers had a build id that depends on the folder.
-- The page when downloads break off, get no answer or fall silent: `web/build test broken`. It goes on where it was.
+- The same commit and the same packages, built in two folders, one of them a fresh clone, and once with 2 processors in place of 16: the same card, byte by byte. All on one computer. Up to v2026.12.28 it was another one: four drivers had a build id that depends on the folder.
+- The page when a download breaks off, gets no answer or falls silent, and when the server says neither size nor end, or gives one file two dates: `web/build test broken`. It goes on where it was. When a file is gone, it says which one.
+- The page on GitHub through a line that breaks after 9 MB: it goes on, the desktop is there after 6.9 s. The page through a line that is gone for 8 seconds in the middle: 25.4 s.
 
 ## On a computer that has no time
 
