@@ -1,7 +1,8 @@
 # Licences
 
 The code of this project is under the GNU General Public License, version 3 or (at your option) any later version: see
-[LICENSE](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/LICENSE), on the card `COPYING.txt`.
+[LICENSE](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/LICENSE), on the card `COPYING.txt`. Linux and many programs of OpenWrt are under
+version 2: [tools/COPYING.GPL2](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/tools/COPYING.GPL2), on the card `COPYING.GPL2.txt`.
 
 The card has two things side by side: our viewer, which is one program, and [OpenWrt](https://openwrt.org) with Linux, which starts it. They are
 separate programs, each under its own licence. The card has OpenWrt's finished packages, without those that a screen does not need, and with our own
@@ -22,7 +23,7 @@ project that it was made from.
 | In the program | Licence | Source |
 |---|---|---|
 | the Linux side and the start scripts | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt |
-| the viewer and the desktop of Cat Lab OS | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal at `9da0700`, its folders `src/core` and `src/art` and the file `src/pi/view.cpp`, not changed. Nothing of Circle is in it. |
+| the viewer and the desktop of Cat Lab OS | GPL-3.0-or-later | https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal at `9da0700`, its folders `src/core` and `src/art` and the files `src/pi/view.cpp` and `src/pi/pi.h`, not changed. Nothing of Circle is in it. |
 | zlib 1.4: unpacks the pictures | zlib | https://github.com/madler/zlib/releases/tag/v1.4 |
 | the letters on the monitor: Inter 4.1, regular and semibold | SIL Open Font License 1.1 | https://github.com/rsms/inter |
 | the large pictures of the kitten | GPL-3.0-or-later, as far as anybody can own them: they are AI-generated | `src/art` of rpi-vnc-baremetal |
@@ -39,7 +40,7 @@ project that it was made from.
 | cfg80211, brcmfmac: the driver of the Wi-Fi chip, from Linux 6.18.67 (backports) | GPL-2.0-only |
 | `raspberrypi-ts`, `panel-ilitek-ili9881c`, `rpi-panel-v2-regulator`, `goodix_ts`: drivers of the official touch displays, from [Raspberry Pi's Linux 6.12](https://github.com/raspberrypi/linux/tree/73f9ff1d14b6117a23b9e089aa1481598ac8eb66), compiled by us, not changed | GPL-2.0 |
 | BusyBox 1.37.0: shell, DHCP and small tools | GPL-2.0-only |
-| procd, netifd, ubox, fstools, udebug: start, network, modules | GPL-2.0-only |
+| procd, netifd, ubox, fstools, udebug, and the scripts of base-files and wifi-scripts: start, network, modules | GPL-2.0-only |
 | ubus, uci, libnl-tiny | LGPL-2.1-only |
 | libubox, jsonfilter, iw, libucode, libuclient | ISC |
 | wpa_supplicant: the keys of the Wi-Fi | BSD-3-Clause |
@@ -67,4 +68,4 @@ They have no public sources. They are not changed.
 `tools/qemu.patch`, `tools/qemu/` and `web/patches/` change QEMU 11.2.0 and are under QEMU's licence, GPL-2.0-or-later. What is in the web page:
 [web/SOURCE.txt](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/blob/main/web/SOURCE.txt).
 
-This card was made from commit c1cf8c23bd9eca732a9f516c181e8373af24d697.
+This card was made from commit 810e0d1aa34c311fa8cab4ed0b17cab660542c45.

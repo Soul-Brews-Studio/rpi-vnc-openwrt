@@ -18,13 +18,54 @@ let over = false;                                              // the emulator h
 const CARD = 64 << 20;                                         // the size of the SD card. pi.gz has the card, and behind it the state
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
 
+// One file as it comes in. When its connection breaks, or is silent for 15 seconds, it goes on from there: 25 MB are a lot for a bad line, and a
+// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up
+async function come(f) {
+  let at = 0, left = 5, skip = 0, day, stop, reader;
+  const wait = async what => {
+    const t = setTimeout(() => stop.abort(new Error(`${f}: nothing comes any more`)), 15000);
+    try { return await what; } finally { clearTimeout(t); }
+  };
+  const ask = async cache => {
+    stop = new AbortController();
+    const r = await wait(fetch(f, { cache, signal: stop.signal, headers: at ? { Range: `bytes=${at}-` } : {} }));
+    const changed = r.ok && day !== undefined && day !== r.headers.get('Last-Modified');
+    if (!r.ok && r.status < 500 || changed) left = 0;          // that does not get better
+    if (!r.ok) throw new Error(`${f}: ${r.status}`);
+    if (changed) throw new Error('the page has just changed');
+    day = r.headers.get('Last-Modified');
+    skip = r.status === 206 ? 0 : at;                          // a server that does not know ranges sends all of it once more
+    reader = r.body.getReader();
+    return r;
+  };
+  const again = async e => {                                   // after a trouble: the next answer, or the trouble itself
+    for (;;) {
+      if (--left < 0) throw e;
+      await new Promise(r => setTimeout(r, 1000));
+      try { return await ask('no-store'); } catch (next) { e = next; }     // in the cache it would wait behind the one that hangs
+    }
+  };
+  const { headers } = await ask('default').catch(again);
+  return { headers, body: new ReadableStream({
+    async pull(to) {
+      for (;;) {
+        let part;
+        try { part = await wait(reader.read()); } catch (e) { await again(e); continue; }
+        if (part.done) return to.close();
+        const news = part.value.subarray(Math.min(skip, part.value.length));
+        skip -= part.value.length - news.length;
+        if (!news.length) continue;
+        at += news.length;
+        left = 5;
+        return to.enqueue(news);
+      }
+    },
+  }) };
+}
+
 // All files at the same time. Each is unpacked while it comes in
 async function load() {
-  const answers = await Promise.all(FILES.map(async f => {
-    const r = await fetch(f);
-    if (!r.ok) throw new Error(`${f}: ${r.status}`);
-    return r;
-  }));
+  const answers = await Promise.all(FILES.map(come));
   const all = answers.reduce((n, r) => n + Number(r.headers.get('Content-Length')), 0);
   let done = 0;
   const streams = answers.map((r, i) => {
