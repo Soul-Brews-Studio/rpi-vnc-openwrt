@@ -65,7 +65,9 @@ def quietly(s, turn):
 
 
 listen = socket.create_server(("10.0.2.2", 5900))
-# Linux would give a connection that nobody reads from more and more memory, some MB. How soon the viewer notices would then depend on this computer
-listen.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 131072)
+if sys.argv[1] == "flood":
+    # The least there is, or Linux keeps what nobody reads: some MB, and with a fixed size it still packs the small messages together until it is
+    # full. A viewer on a busy computer needs 40 s for that. Now all of it has to wait on the Pi
+    listen.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1)
 while True:
     threading.Thread(target=quietly, args=(listen.accept()[0], next(turns)), daemon=True).start()
