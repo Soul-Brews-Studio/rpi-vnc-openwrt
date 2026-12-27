@@ -1,10 +1,10 @@
 // Tries the page in a Chrome without a window, as a visitor would: the kitten, the desktop, the screen of the demo computer, the keyboard.
-//   node --experimental-websocket test.mjs FOLDER URL [zero]      (web/build test does that; about half a minute)
+//   node --experimental-websocket test.mjs FOLDER URL [zero | plain]      (web/build test does that; about half a minute)
 // zero: only the start from zero, about two minutes. Pictures of what it saw go to FOLDER.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 
-const [folder, url, zero] = process.argv.slice(2);
+const [folder, url, how] = process.argv.slice(2), zero = how === 'zero';
 mkdirSync(folder, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let bad = 0;
@@ -66,7 +66,7 @@ const remote = `(() => {                                       // how much of th
 
 async function visit() {
   await send('Page.navigate', { url });
-  check(await until('document.readyState !== "loading" && !!document.querySelector("#first")?.checkVisibility()', 5)
+  check(await until('crossOriginIsolated && document.readyState !== "loading" && !!document.querySelector("#first")?.checkVisibility()', 5)
     && await ask('(async () => { const i = new Image(); i.src = getComputedStyle(document.getElementById("first")).backgroundImage.slice(5, -2); await i.decode(); return i.width + "x" + i.height; })()') === '1280x720',
     'the kitten is there at once', passed());
   await shot('1-kitten');

@@ -301,7 +301,17 @@ if (zero) {
   $('how').textContent = 'Started from zero';
   $('how-long').innerHTML = 'This Pi starts like a real one: first Linux, then OpenWrt, then the viewer. In here that takes about two minutes. The page can also <a href="./">wake a Pi up that was started before</a>, which is much faster.';
 }
-if (!crossOriginIsolated) {
+async function threads() {                                      // a browser gives them only to a page with two headers from its server
+  if (crossOriginIsolated) return delete sessionStorage.headers;
+  if (!navigator.serviceWorker || sessionStorage.headers) return false;
+  sessionStorage.headers = 'asked for';                        // once, not for ever
+  await navigator.serviceWorker.register('headers.js');        // its server does not send them: from the next load on, this adds them
+  await navigator.serviceWorker.ready;
+  location.reload();
+  return new Promise(() => {});
+}
+
+if (!await threads().catch(() => false)) {
   state.textContent = 'This page needs two headers from its server (Cross-Origin-Opener-Policy and Cross-Origin-Embedder-Policy): start it with serve.py.';
 } else if (!matchMedia('(pointer: coarse)').matches) {
   go();

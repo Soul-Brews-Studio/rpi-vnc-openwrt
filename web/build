@@ -5,7 +5,8 @@
 #   web/build emulator        only QEMU 11.2: as WebAssembly for the page, and for this computer, to start the Pi before it is saved
 #   web/build page            only the page, .work/web-out/: after a new card, or a change in this folder
 #   web/build serve [PORT]    shows it on this computer: http://127.0.0.1:6640/
-#   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, two minutes
+#   web/build test [zero]     tries it in a Chrome without a window (web/test.mjs); zero: its start from zero, two minutes;
+#                             test plain: from a server that does not send the headers for threads
 #
 # It needs docker, curl and awk; for "test" also node and Chrome. CARD=path of the card image, if it is not .work/out/rpi-vnc-openwrt.img
 set -euo pipefail
@@ -98,7 +99,7 @@ page() {
   [ "$(stat -c %s "$mine/card/card.img")" = $((64 << 20)) ] || { echo "the card has another size than CARD in machine.js" >&2; exit 1; }
   in_tools -v "$mine/saver/qemu:/qemu:ro" "$box" node /web/save-state.mjs /qemu /work/card $size > "$mine/card/log" || { tail -5 "$mine/card/log"; exit 1; }
   in_tools -v "$out:/out" "$box" node /web/pack.mjs /work /out
-  cp "$web"/{index.html,machine.css,machine.js,cable.js,ticker.js,command.js,unpack.js,icon.png,SOURCE.txt} "$sister/../viewer/demo.js" \
+  cp "$web"/{index.html,machine.css,machine.js,cable.js,ticker.js,command.js,unpack.js,headers.js,icon.png,SOURCE.txt} "$sister/../viewer/demo.js" \
     "$mine"/card/{first.png,start.txt,COPYING.txt,COPYING.linux,LICENCES.txt} "$mine/LICENCES-emulator.txt" "$mine/qemu/out-jit/qemu-system-aarch64.js" "$out"
   (cd "$out" && du -ch --apparent-size -- *.gz *.js | tail -1; sha256sum -- *.gz)
 }
@@ -106,7 +107,7 @@ page() {
 serve() { echo "http://127.0.0.1:${1:-6640}/"; exec python3 -I "$web/serve.py" "$out" "${1:-6640}"; }
 
 try() {
-  python3 -I "$web/serve.py" "$out" 6641 2> /dev/null &
+  python3 -I "$web/serve.py" "$out" 6641 $([ "${1:-}" != plain ] || echo plain) 2> /dev/null &
   trap "kill $!" EXIT
   node --experimental-websocket "$web/test.mjs" "$mine/test" http://127.0.0.1:6641/ "$@"
 }
@@ -117,5 +118,5 @@ case "${1:-all}" in
   page) page ;;
   serve) serve "${2:-}" ;;
   test) try "${@:2}" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac

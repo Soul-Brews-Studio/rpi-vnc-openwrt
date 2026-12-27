@@ -22,5 +22,5 @@ pi.gz, card.gz, kernel8.img.gz, tree.dtb.gz, words.txt
   pi.gz has behind the card the memory of this Pi, as it was when its desktop was on the screen (web/save-state.mjs), and
   start.txt what came out of its serial port until then. words.txt: what Linux is told at its start.
 
-index.html, machine.js, machine.css, cable.js, ticker.js, command.js, unpack.js, demo.js, first.png, icon.png
+index.html, machine.js, machine.css, cable.js, ticker.js, command.js, unpack.js, headers.js, demo.js, first.png, icon.png
   This project and rpi-vnc-baremetal, GNU GPL version 3 or later: COPYING.txt. first.png is a picture of the Pi's own monitor.
