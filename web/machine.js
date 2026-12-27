@@ -19,7 +19,7 @@ const CARD = 64 << 20;                                         // the size of th
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
 
 // One file as it comes in. When its connection breaks, or is silent for 15 seconds, it goes on from there: 25 MB are a lot for a bad line, and a
-// large web host may stumble over the first visitor after a change. Five such troubles without a new byte are the end
+// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up
 async function come(f) {
   let at = 0, left = 5, skip = 0, day, stop, reader;
   const wait = async what => {

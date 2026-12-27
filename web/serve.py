@@ -25,8 +25,8 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 
 
 class Broken(Pages):
-    """pi.gz breaks off after a third, then there is no answer, then "busy", then it goes on from there. The emulator breaks off, too, and then comes
-    from its beginning, as from a server that does not know ranges. start.txt says nothing until the page has had enough of waiting."""
+    """pi.gz breaks off after a third, then there is no answer, then "busy", then it goes on from there. The emulator falls silent after a third, and
+    then comes from its beginning, as from a server that does not know ranges. start.txt says nothing at all at first."""
     asked = collections.Counter()
 
     def do_GET(self):
@@ -48,6 +48,8 @@ class Broken(Pages):
             self.send_header("Last-Modified", self.date_time_string(int(file.stat().st_mtime)))
             self.end_headers()
             self.wfile.write(whole[begin:] if turn > 1 else whole[: len(whole) // 3])
+            if name != "pi.gz" and turn == 1:
+                time.sleep(60)
 
 
 if __name__ == "__main__":
