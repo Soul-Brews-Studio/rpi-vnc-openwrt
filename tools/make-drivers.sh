@@ -10,5 +10,7 @@ goodix_ts-y := goodix.o goodix_fwupload.o
 MAKE
 make -s -C "$(echo /work/openwrt/sdk/build_dir/target-*/linux-*/linux-6.12.122)" M=/work/drivers ARCH=arm64 \
   CROSS_COMPILE=aarch64-openwrt-linux-musl- modules -j4 > make.log 2>&1 || { tail -30 make.log; exit 1; }
-aarch64-openwrt-linux-musl-strip --strip-debug ./*.ko
+# The build id goes, too: it is a sum that also covers the debug parts, and they name the folder in which the compiler kit lies. With it the same
+# driver would be another file on each computer, and so would the card
+aarch64-openwrt-linux-musl-strip --strip-debug --remove-section=.note.gnu.build-id ./*.ko
 /bin/ls -l ./*.ko

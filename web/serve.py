@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""serve.py FOLDER PORT [plain]: this folder as web pages, for this computer only.
+"""serve.py FOLDER PORT [plain | broken]: this folder as web pages, for this computer only.
 
 A page may use threads (SharedArrayBuffer) only when it comes with the two Cross-Origin headers; "python -m http.server" does not send them, and
-with "plain" this one does not, either: headers.js has to do it then.
+with "plain" this one does not, either: headers.js has to do it then. "broken" is that server on a bad day, to try the page with: see below.
 """
-import functools, http.server, sys
+import collections, functools, http.server, pathlib, sys, time
 
 
 class Pages(http.server.SimpleHTTPRequestHandler):
@@ -24,7 +24,35 @@ class Pages(http.server.SimpleHTTPRequestHandler):
         self.send_error(404)
 
 
+class Broken(Pages):
+    """pi.gz breaks off after a third, then there is no answer, then "busy", then it goes on from there. The emulator breaks off, too, and then comes
+    from its beginning, as from a server that does not know ranges. start.txt says nothing until the page has had enough of waiting."""
+    asked = collections.Counter()
+
+    def do_GET(self):
+        name = self.path.strip("/")
+        self.asked[name] += 1
+        turn = self.asked[name]
+        if name == "start.txt" and turn == 1:
+            time.sleep(60)
+        elif name not in ("pi.gz", "qemu-system-aarch64.wasm.gz"):
+            super().do_GET()
+        elif name == "pi.gz" and turn == 3:
+            self.send_error(503)
+        elif name != "pi.gz" or turn != 2:
+            file = pathlib.Path(self.translate_path(self.path))
+            whole = file.read_bytes()
+            begin = int(self.headers.get("Range", "bytes=0-")[6:-1]) if name == "pi.gz" else 0
+            self.send_response(206 if begin else 200)
+            self.send_header("Content-Length", str(len(whole) - begin))
+            self.send_header("Last-Modified", self.date_time_string(int(file.stat().st_mtime)))
+            self.end_headers()
+            self.wfile.write(whole[begin:] if turn > 1 else whole[: len(whole) // 3])
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 and sys.argv[3:] != ["plain"]:
+    how = " ".join(sys.argv[3:])
+    if len(sys.argv) < 3 or how not in ("", "plain", "broken"):
         sys.exit(__doc__)
-    http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), functools.partial(Pages, directory=sys.argv[1])).serve_forever()
+    kind = functools.partial(Broken if how == "broken" else Pages, directory=sys.argv[1])
+    http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), kind).serve_forever()

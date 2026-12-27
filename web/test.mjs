@@ -1,5 +1,5 @@
 // Tries the page in a Chrome without a window, as a visitor would: the kitten, the desktop, the screen of the demo computer, the keyboard.
-//   node --experimental-websocket test.mjs FOLDER URL [zero | plain]      (web/build test does that; about half a minute)
+//   node --experimental-websocket test.mjs FOLDER URL [zero | plain | broken]      (web/build test does that; about half a minute)
 // zero: only the start from zero, about two minutes. Pictures of what it saw go to FOLDER.
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -107,6 +107,11 @@ async function from_zero() {
 await (zero ? from_zero() : visit());
 console.log(`      ${await ask('state.textContent')}`);
 check(await ask('document.getElementById("off").hidden'), 'the emulator runs', await ask('JSON.stringify(measured)'));
+if (how === 'broken') {
+  const times = ['pi.gz', 'qemu-system-aarch64.wasm.gz', 'start.txt'].map(f => asked.filter(u => u.endsWith(`/${f}`)).length);
+  check(times.join() === '4,2,2', 'a download that breaks off, gets no answer or falls silent goes on', `asked ${times.join(', ')} times`);
+  for (const w of wrong) if (w.startsWith('Failed to load resource')) wrong.delete(w);     // the bad day of the server, not of the page
+}
 const others = asked.filter(u => !u.startsWith(new URL(url).origin) && !/^(data|blob):/.test(u));
 check(!others.length, 'no request to another host', others.length ? others.join(' ') : `${asked.length} requests`);
 check(!wrong.size, 'no mistake in the program of the page', [...wrong].join(' | '));
