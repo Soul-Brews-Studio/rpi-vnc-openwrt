@@ -4,6 +4,9 @@ A Raspberry Pi that shows the screen of another computer, and nothing else. It i
 that usually runs in routers: a kitten while it starts, a desktop with a dock, and then the other computer's screen, with your mouse and keyboard.
 The whole system is a 13 MB download.
 
+**[Try it in your browser](https://soul-brews-studio.github.io/rpi-vnc-openwrt/)**: a whole emulated Raspberry Pi 4 in a web page, running this same card. It
+loads about 25 MB, and nothing is installed.
+
 <p align="center"><img src="https://raw.githubusercontent.com/Soul-Brews-Studio/rpi-vnc-openwrt/pictures/power-on.gif" width="100%" alt="Power on: the kitten in ink with a moving bar, the desktop, and then the screen of the other computer"></p>
 <p align="center"><sub><b>Power on, and it finds the other computer.</b> Real speed, on an emulated Raspberry Pi 4</sub></p>
 
@@ -33,6 +36,9 @@ The whole system is a 13 MB download.
 <tr>
 <td width="50%"><img src="https://raw.githubusercontent.com/Soul-Brews-Studio/rpi-vnc-openwrt/pictures/cable-out.png" width="100%" alt="The kitten holds a loose cable"><br><sub>No network cable</sub></td>
 <td width="50%"><img src="https://raw.githubusercontent.com/Soul-Brews-Studio/rpi-vnc-openwrt/pictures/wifi-refused.png" width="100%" alt="The Wi-Fi network refuses this Pi"><br><sub>A wrong Wi-Fi password: it says which line of vnc.txt to correct</sub></td>
+</tr>
+<tr>
+<td colspan="2"><a href="https://soul-brews-studio.github.io/rpi-vnc-openwrt/"><img src="https://raw.githubusercontent.com/Soul-Brews-Studio/rpi-vnc-openwrt/pictures/browser.png" width="100%" alt="The web page with the emulated Pi, and what comes out of its serial port"></a><br><sub>The same card in a web page, with the Pi's serial port below it</sub></td>
 </tr>
 </table>
 
@@ -98,7 +104,8 @@ just rm
 If this computer is in a [Tailscale](https://tailscale.com) network with HTTPS certificates switched on, the link is an `https://` one, and
 **everybody in that network who opens it controls the emulated Pi**. `./run new --only LOGIN` lets in one login only.
 
-**In a web browser:** `web/build` makes a page with a whole emulated Raspberry Pi 4 in it (QEMU as WebAssembly), which runs this same card. [web/](web/)
+**In a web browser:** `web/build` makes [the page](https://soul-brews-studio.github.io/rpi-vnc-openwrt/) with the emulated Raspberry Pi 4 (QEMU as
+WebAssembly). It is a folder of files that any web server can show. So far only Chrome on a desktop computer was tried. [web/](web/)
 
 ## Not encrypted
 
