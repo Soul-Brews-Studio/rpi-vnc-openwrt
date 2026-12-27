@@ -66,7 +66,7 @@ const remote = `(() => {                                       // how much of th
 
 async function visit() {
   await send('Page.navigate', { url });
-  check(await until('crossOriginIsolated && document.readyState !== "loading" && !!document.querySelector("#first")?.checkVisibility()', 5)
+  check(await until('crossOriginIsolated && document.readyState !== "loading" && getComputedStyle(document.getElementById("first")).backgroundImage !== "none"', 5)
     && await ask('(async () => { const i = new Image(); i.src = getComputedStyle(document.getElementById("first")).backgroundImage.slice(5, -2); await i.decode(); return i.width + "x" + i.height; })()') === '1280x720',
     'the kitten is there at once', passed());
   await shot('1-kitten');
