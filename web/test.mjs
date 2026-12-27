@@ -111,6 +111,10 @@ check(await ask('document.getElementById("off").hidden'), 'the emulator runs', a
 if (how === 'broken') {
   const times = ['pi.gz', 'qemu-system-aarch64.wasm.gz', 'start.txt'].map(f => asked.filter(u => u.endsWith(`/${f}`)).length);
   check(times.join() === '4,2,2', 'a download that breaks off, gets no answer or falls silent goes on', `asked ${times.join(', ')} times`);
+  await send('Page.navigate', { url });
+  await until('/404/.test(state.textContent)', 20);
+  await sleep(5000);                                           // the emulator still comes in
+  check(await ask('state.textContent') === 'This did not work: pi.gz: 404', 'when a file is gone, the page says so, and that stays', await ask('state.textContent'));
   for (const w of wrong) if (w.startsWith('Failed to load resource')) wrong.delete(w);     // the bad day of the server, not of the page
 }
 const others = asked.filter(u => !u.startsWith(new URL(url).origin) && !/^(data|blob):/.test(u));

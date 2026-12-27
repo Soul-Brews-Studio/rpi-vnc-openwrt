@@ -27,7 +27,8 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 class Broken(Pages):
     """pi.gz breaks off after a third, then there is no answer, then "busy", then it comes from its beginning, as from a server that does not know
     ranges. The emulator falls silent after a third, then its rest comes, with another date. start.txt comes whole, but without its size and an
-    end, and then there is nothing left to send."""
+    end, and then there is nothing left to send.
+    For the second visitor pi.gz breaks off, too, and then it is gone, while the emulator is still on its way."""
     asked = collections.Counter()
 
     def do_GET(self):
@@ -40,16 +41,18 @@ class Broken(Pages):
         begin = int(self.headers.get("Range", "bytes=0-")[6:-1]) if name != "pi.gz" else 0
         if name == "pi.gz" and turn == 2:
             return time.sleep(60)
-        if name == "pi.gz" and turn == 3:
-            return self.send_error(503)
+        if name == "pi.gz" and turn in (3, 6):
+            return self.send_error(503 if turn == 3 else 404)
         self.send_response(416 if begin == len(whole) else 206 if begin else 200)
         if name != "start.txt":
             self.send_header("Content-Length", str(len(whole) - begin))
             self.send_header("Last-Modified", self.date_time_string(turn))
         self.end_headers()
-        self.wfile.write(whole[begin:] if turn > 1 or name == "start.txt" else whole[: len(whole) // 3])
-        if name != "pi.gz" and turn == 1:
-            time.sleep(60)
+        part = whole[begin:] if name == "start.txt" or turn in (2, 4) else whole[: len(whole) // 3]
+        self.wfile.write(part)
+        if name != "pi.gz" and turn != 2:
+            time.sleep(60 if turn == 1 else 4)
+            self.wfile.write(whole[begin + len(part):])
 
 
 if __name__ == "__main__":

@@ -13,13 +13,14 @@ const w = 1280, h = 720;                                       // the state is t
 let started = false;
 let desk = !zero;                                              // the desktop of the Pi is on its screen, and it has a keyboard and a mouse
 let ready = false;                                             // it has the whole picture of the demo computer, and waits for a click on "Show it"
-let over = false;                                              // the emulator has stopped, and does not come back
+let over = false;                                              // the emulator has stopped or could not start, and does not come back
 
 const CARD = 64 << 20;                                         // the size of the SD card. pi.gz has the card, and behind it the state
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
 
 // One file as it comes in. When its connection breaks, or is silent for 15 seconds, it goes on from there: 25 MB are a lot for a bad line, and a
-// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up.
+// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up; the pauses between them
+// grow, so that a line may be gone for half a minute.
 // Two things that GitHub Pages does. It may need more than 15 seconds to answer when it has to fetch the file itself first, and that is so for the
 // rest of a file, even when it has just sent the whole: so there is more time for an answer, and every second try asks for the whole file again.
 // And it gives the same file two dates. That the parts belong together, gzip proves at the end
@@ -44,7 +45,7 @@ async function come(f) {
   const again = async e => {                                   // after a trouble: the next answer, or the trouble itself
     for (;;) {
       if (--left < 0) throw e;
-      await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 1000 * 2 ** (4 - left)));
       try { return await ask('no-store'); } catch (next) { e = next; }     // in the cache it would wait behind the one that hangs
     }
   };
@@ -76,9 +77,10 @@ async function load() {
     const counted = r.body.pipeThrough(new TransformStream({
       transform(part, to) {
         done += part.length;
+        to.enqueue(part);
+        if (over) return;                                      // another file did not come: the page says why, and that stays
         progress(all ? done / all : null);
         state.textContent = `Loading a whole Raspberry Pi: ${(done / 1e6).toFixed(0)}${all ? ` of ${(all / 1e6).toFixed(0)}` : ''} MB`;
-        to.enqueue(part);
       },
     }));
     return FILES[i].endsWith('.gz') ? counted.pipeThrough(new DecompressionStream('gzip')) : counted;
@@ -333,7 +335,7 @@ function hands(pi) {
 }
 
 const go = () => start().catch(e => {
-  bar.hidden = true;
+  over = bar.hidden = true;
   $('off').textContent = 'The Pi is off';
   $('off').hidden = false;
   state.textContent = `This did not work: ${e.message ?? e}`;
