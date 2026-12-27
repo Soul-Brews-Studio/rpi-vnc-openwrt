@@ -125,6 +125,7 @@ async function start() {
   const clicked = performance.now(), since = () => Math.round(performance.now() - clicked);
   const time = name => { measured[name] ??= since(); };
   power.hidden = started = true;
+  state.textContent = 'Loading a whole Raspberry Pi';
   let [{ program, card, state: saved, rest }, { default: qemu }] = await Promise.all([load(), import('./qemu-system-aarch64.js')]);
   time('loaded');
   progress(null);                                              // from now on the bar only moves: nobody knows how long it takes here
