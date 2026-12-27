@@ -1,6 +1,6 @@
 # What was tested
 
-All of this ran on 28 December 2026 on emulated boards (QEMU 11.2.0, with our additions in `tools/`), on one Linux computer. **Nothing has run on a real Raspberry Pi.**
+The complete test ran on 28 December 2026, the other tests further down on 27 and 28 December 2026: all on emulated boards (QEMU 11.2.0, with our additions in `tools/`), on one Linux computer. **Nothing has run on a real Raspberry Pi.**
 
 `./prove` starts emulated Raspberry Pis with a card, and a test computer with a VNC server, and tries everything below by itself: **129 of 129 are right**, in 530 seconds.
 The card is that of [v2026.12.28](https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt/releases/tag/v2026.12.28) itself (commit `ca8bb7d`, SHA-256 of the image `aad500d7c6146ec47f11a88b882750e86ef1dbaed465967351c7eeeb7f12d1a7`).
@@ -193,12 +193,12 @@ and its firmware needs some seconds more before Linux starts.
 
 ## By other tests
 
-- `src/linux/test/try.py`: our program against a played Linux: screens of 16 and 32 bits, with red first or last, turned by 90, 180 and 270 degrees; keyboards, mice and touch screens that come and go; settings that are wrong. 68 of 68 are right.
+- `src/linux/test/try.py`: our program against a played Linux: screens of 16 and 32 bits, with red first or last, turned by 90, 180 and 270 degrees; keyboards and mice that come and go, a tablet, a finger on a touch screen; settings that are wrong. 68 of 68 are right.
 - A display of 720x1280 whose driver comes 28 seconds late (as the Touch Display 2 may do): the picture is there, 0 pixels differ.
 - The drivers of both official touch displays load in the kernel of the card.
 - The fault of the Raspberry Pi 3's processor (erratum 843419): `tools/a53.py` finds no place for it any more, neither in the files of the card nor in the memory of the running, emulated 3 Model A+.
 - The page in a browser: `web/build test`, in Chrome on a desktop computer.
-- The same sources, built twice: the same card, byte by byte.
+- The same sources and packages, built twice: the same card, byte by byte.
 
 ## On a computer that has no time
 
