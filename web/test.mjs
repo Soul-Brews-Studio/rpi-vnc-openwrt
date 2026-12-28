@@ -119,6 +119,9 @@ if (how === 'broken') {
   await until('/404/.test(state.textContent)', 20);
   await sleep(5000);                                           // the emulator still comes in
   check(await ask('state.textContent') === 'This did not work: pi.gz: 404', 'when a file is gone, the page says so, and that stays', await ask('state.textContent'));
+  await send('Page.navigate', { url });
+  await until('/did not work/.test(state.textContent)', 20);   // the browser compiles this file while it comes in, and would only say "network error"
+  check(await ask('state.textContent') === 'This did not work: qemu-system-aarch64.wasm.gz: 404', 'and it says which file, also when that is the emulator', await ask('state.textContent'));
   for (const w of wrong) if (w.startsWith('Failed to load resource')) wrong.delete(w);     // the bad day of the server, not of the page
 }
 const others = asked.filter(u => !u.startsWith(new URL(url).origin) && !/^(data|blob):/.test(u));

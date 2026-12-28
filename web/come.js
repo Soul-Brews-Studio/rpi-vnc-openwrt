@@ -4,7 +4,8 @@
 // Two things that GitHub Pages does. It may need more than 15 seconds to answer when it has to fetch the file itself first, and that is so for the
 // rest of a file, even when it has just sent the whole: so there is more time for an answer, and every second try asks for the whole file again.
 // And it gives the same file two dates. That the parts belong together, gzip proves at the end
-export async function come(f) {
+// lost(e) hears why it gives up: who reads the file through a Response only hears "Failed to fetch", whatever it was
+export async function come(f, lost = () => {}) {
   let at = 0, left = 5, skip = 0, stop, reader;
   const wait = async (what, seconds) => {
     const t = setTimeout(() => stop.abort(new Error(`${f}: nothing comes any more`)), seconds * 1000);
@@ -24,7 +25,7 @@ export async function come(f) {
   };
   const again = async e => {                                   // after a trouble: the next answer, or the trouble itself
     for (;;) {
-      if (--left < 0) throw e;
+      if (--left < 0) { lost(e); throw e; }
       await new Promise(r => setTimeout(r, 1000 * 2 ** (4 - left)));
       try { return await ask('no-store'); } catch (next) { e = next; }     // in the cache it would wait behind the one that hangs
     }
