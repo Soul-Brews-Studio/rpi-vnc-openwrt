@@ -1,8 +1,9 @@
 // Loads QEMU and the SD card, wakes the saved Pi up (or starts one from zero), and connects it with the page: picture, keys, mouse, serial
 // port, network cable. The functions _page_... are in page.c of the bare-metal version, which this QEMU is made from.
-import { Demo } from './demo.js';
-import { Cable } from './cable.js';
 import { command, more } from './command.js';
+import { come } from './come.js';
+import { hands } from './hands.js';
+import { network } from './network.js';
 import { Unpack } from './unpack.js';
 
 const $ = id => document.getElementById(id);
@@ -14,58 +15,10 @@ let started = false;
 let desk = !zero;                                              // the desktop of the Pi is on its screen, and it has a keyboard and a mouse
 let ready = false;                                             // it has the whole picture of the demo computer, and waits for a click on "Show it"
 let over = false;                                              // the emulator has stopped or could not start, and does not come back
+let arrived = () => {};                                        // see hands.js
 
 const CARD = 64 << 20;                                         // the size of the SD card. pi.gz has the card, and behind it the state
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
-
-// One file as it comes in. When its connection breaks, or is silent for 15 seconds, it goes on from there: 25 MB are a lot for a bad line, and a
-// large web host may stumble over the first visitor after a change. Five more tries without a new byte, and it gives up; the pauses between them
-// grow, so that a line may be gone for half a minute.
-// Two things that GitHub Pages does. It may need more than 15 seconds to answer when it has to fetch the file itself first, and that is so for the
-// rest of a file, even when it has just sent the whole: so there is more time for an answer, and every second try asks for the whole file again.
-// And it gives the same file two dates. That the parts belong together, gzip proves at the end
-async function come(f) {
-  let at = 0, left = 5, skip = 0, stop, reader;
-  const wait = async (what, seconds) => {
-    const t = setTimeout(() => stop.abort(new Error(`${f}: nothing comes any more`)), seconds * 1000);
-    try { return await what; } finally { clearTimeout(t); }
-  };
-  const ask = async cache => {
-    stop = new AbortController();
-    const r = await wait(fetch(f, { cache, signal: stop.signal, headers: at && left % 2 === 0 ? { Range: `bytes=${at}-` } : {} }), 30);
-    const whole = r.status === 416 && at > 0;                  // "there is no more": it was all there, only its end was missing
-    if (!r.ok && !whole) {
-      if (r.status < 500) left = 0;                            // that does not get better
-      throw new Error(`${f}: ${r.status}`);
-    }
-    skip = r.status === 206 ? 0 : at;                          // this is there already. A server that does not know ranges sends it once more, too
-    reader = (whole ? new Response('') : r).body.getReader();
-    return r;
-  };
-  const again = async e => {                                   // after a trouble: the next answer, or the trouble itself
-    for (;;) {
-      if (--left < 0) throw e;
-      await new Promise(r => setTimeout(r, 1000 * 2 ** (4 - left)));
-      try { return await ask('no-store'); } catch (next) { e = next; }     // in the cache it would wait behind the one that hangs
-    }
-  };
-  const { headers } = await ask('default').catch(again);
-  return { headers, body: new ReadableStream({
-    async pull(to) {
-      for (;;) {
-        let part;
-        try { part = await wait(reader.read(), 15); } catch (e) { await again(e); continue; }
-        if (part.done) return to.close();
-        const news = part.value.subarray(Math.min(skip, part.value.length));
-        skip -= part.value.length - news.length;
-        if (!news.length) continue;
-        at += news.length;
-        left = 5;
-        return to.enqueue(news);
-      }
-    },
-  }) };
-}
 
 // All files at the same time. Each is unpacked while it comes in
 async function load() {
@@ -129,7 +82,7 @@ async function start() {
   let [{ program, card, state: saved, rest }, { default: qemu }] = await Promise.all([load(), import('./qemu-system-aarch64.js')]);
   time('loaded');
   progress(null);                                              // from now on the bar only moves: nobody knows how long it takes here
-  state.textContent = zero ? 'The Pi starts from zero. That takes about two minutes; below you can read what it does.' : 'The Pi wakes up, with its desktop.';
+  state.textContent = zero ? 'The Pi starts from zero. That takes a minute or two; below you can read what it does.' : 'The Pi wakes up, with its desktop.';
   const text = new TextDecoder().decode(rest.at(-1)).trimEnd(), words = `${text} ${more(w, h)}`;
   if (!zero) for (const line of [...text.split('\n'), '---- here it was saved, and here it goes on ----']) write(line, true);
   const pi = await qemu({
@@ -139,7 +92,7 @@ async function start() {
     print: line => {
       time('serial');
       if (line.includes('] on the screen: ')) time('desktop'), desk = true;
-      if (line.includes('PICTURE on the screen')) { time('shown'); screen.classList.add('picture'); }
+      if (line.includes('PICTURE on the screen')) { time('shown'); arrived(); screen.classList.add('picture'); }
       if (line.includes('] the picture of ')) { time('ready'); ready = true; }
       if (line.includes('back to the desktop')) screen.classList.remove('picture');
       if (line.includes(' ended after ')) { ready = false; screen.classList.remove('picture'); }
@@ -162,8 +115,8 @@ async function start() {
   window.pi = pi;
   if (over) return;
   picture(pi, time);
-  network(pi);
-  hands(pi);
+  window.cable = network(pi, () => over);
+  arrived = hands(pi, screen, () => over, () => desk);         // a visitor has to see the desktop first
   let ticks = 0, silent = 0;
   setInterval(() => {                                          // QEMU can also end by itself, as with a command line that it does not like
     const now = pi._page_ticks();
@@ -227,114 +180,6 @@ function picture(pi, time) {
   }, 1000);
 }
 
-function network(pi) {
-  const u8 = pi.HEAPU8, length = at => new DataView(u8.buffer, at, 4);
-  const cable = new Cable(new Demo(), frame => {
-    const at = Number(pi._page_frame_to_pi());
-    if (!at) return false;
-    length(at).setUint32(0, frame.length, true);
-    u8.set(frame, at + 4);
-    pi._page_frame_send();
-    return true;
-  });
-  window.cable = cable;
-  const ticker = new Worker('ticker.js');
-  ticker.onmessage = () => {
-    if (over) return;
-    ticker.postMessage(0);
-    for (let at; (at = Number(pi._page_frame_from_pi()));) {
-      const frame = u8.slice(at + 4, at + 4 + length(at).getUint32(0, true));
-      pi._page_frame_done();
-      cable.take(frame);
-    }
-    if (cable.waiting < 1e5) cable.demo.tick();
-    cable.run();
-  };
-  ticker.postMessage(0);
-}
-
-// The numbers that Linux gives to keys, by the place on the keyboard: rows of neighbours
-const CODES = {};
-const row = (from, keys) => keys.split(' ').forEach((k, i) => { if (k !== '-') CODES[k] = from + i; });
-const letters = s => [...s].map(c => 'Key' + c).join(' ');
-row(1, 'Escape Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace Tab');
-row(16, letters('QWERTYUIOP') + ' BracketLeft BracketRight Enter ControlLeft ' + letters('ASDFGHJKL') + ' Semicolon Quote Backquote ShiftLeft Backslash');
-row(44, letters('ZXCVBNM') + ' Comma Period Slash ShiftRight NumpadMultiply AltLeft Space CapsLock F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 NumLock ScrollLock');
-row(71, 'Numpad7 Numpad8 Numpad9 NumpadSubtract Numpad4 Numpad5 Numpad6 NumpadAdd Numpad1 Numpad2 Numpad3 Numpad0 NumpadDecimal - - IntlBackslash F11 F12');
-row(96, 'NumpadEnter ControlRight NumpadDivide - AltRight - Home ArrowUp PageUp ArrowLeft ArrowRight End ArrowDown PageDown Insert Delete');
-row(125, 'MetaLeft MetaRight ContextMenu');
-
-// Letters without keys, from the keyboard on a phone: the keys that somebody with a US keyboard would press
-const TYPED = {};
-const typed = (codes, plain, shifted) => codes.split(' ').forEach((c, i) => { TYPED[plain[i]] = [c]; if (shifted) TYPED[shifted[i]] = ['ShiftLeft', c]; });
-typed(letters('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), 'abcdefghijklmnopqrstuvwxyz', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-typed('Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal BracketLeft BracketRight Backslash Semicolon Quote Backquote Comma Period Slash',
-  "1234567890-=[]\\;'`,./", '!@#$%^&*()_+{}|:"~<>?');
-typed('Space Enter Backspace Tab', ' \n\b\t');
-
-function hands(pi) {
-  const KEY = 0, POINT = 1, BUTTON = 2;                        // as in page.c
-  const waiting = [], held = new Set(), soft = $('soft');
-  // The Pi takes them as fast as it can, and nothing may get lost: a key that never goes up is typed for ever
-  const give = () => { while (waiting.length && !over && pi._page_event(...waiting[0])) waiting.shift(); };
-  const put = (what, a, b, c = 0, d = 0) => {
-    if (!desk) return;                                         // nobody has seen it yet
-    if (what === POINT && waiting.at(-1)?.[0] === POINT) waiting.pop();
-    waiting.push([what, a, b, c, d]);
-    give();
-  };
-  setInterval(give, 20);
-  const key = (code, down) => {
-    if (!CODES[code]) return false;
-    down ? held.add(code) : held.delete(code);
-    put(KEY, CODES[code], down ? 1 : 0);
-    return true;
-  };
-  screen.addEventListener('keydown', e => {
-    if (e.code === 'Escape') return screen.blur();
-    if (e.repeat || key(e.code, true)) e.preventDefault();
-  });
-  screen.addEventListener('keyup', e => { if (key(e.code, false)) e.preventDefault(); });
-  const release = () => { for (const code of [...held]) key(code, false); };
-  screen.addEventListener('blur', release);
-
-  // A phone opens its keyboard only for a text field
-  $('typing').hidden = false;
-  $('typing').onclick = () => soft.focus({ preventScroll: true });
-  const type = text => {
-    for (const c of text) {
-      const codes = TYPED[c] ?? [];
-      for (const code of codes) key(code, true);
-      for (const code of codes.toReversed()) key(code, false);
-    }
-  };
-  for (const down of [true, false]) {
-    soft.addEventListener(down ? 'keydown' : 'keyup', e => {   // it may be a real keyboard; 229: "the text comes by itself"
-      if (e.keyCode !== 229 && (e.repeat || key(e.code, down))) e.preventDefault();
-    });
-  }
-  soft.addEventListener('beforeinput', e => {
-    type(e.inputType === 'deleteContentBackward' ? '\b' : e.inputType === 'insertLineBreak' ? '\n' : e.data ?? '');
-    e.preventDefault();
-  });
-  soft.addEventListener('blur', release);
-  const point = e => {
-    const r = screen.getBoundingClientRect(), at = (v, from, size) => Math.max(0, Math.min(32767, Math.round((v - from) / size * 32767)));
-    put(POINT, at(e.clientX, r.left, r.width), at(e.clientY, r.top, r.height), 32767, 32767);
-  };
-  screen.addEventListener('pointermove', point);
-  screen.addEventListener('pointerdown', e => { if (document.activeElement !== soft) screen.focus(); screen.setPointerCapture(e.pointerId); point(e); put(BUTTON, e.button, 1); e.preventDefault(); });
-  screen.addEventListener('pointerup', e => { point(e); put(BUTTON, e.button, 0); });
-  screen.addEventListener('pointercancel', () => put(BUTTON, 0, 0));
-  screen.addEventListener('contextmenu', e => e.preventDefault());
-  screen.addEventListener('wheel', e => {
-    const button = e.deltaY < 0 ? 3 : 4;
-    put(BUTTON, button, 1);
-    put(BUTTON, button, 0);
-    e.preventDefault();
-  }, { passive: false });
-}
-
 const go = () => start().catch(e => {
   over = bar.hidden = true;
   $('off').textContent = 'The Pi is off';
@@ -347,7 +192,7 @@ const go = () => start().catch(e => {
 power.addEventListener('click', () => started ? location.reload() : go());
 if (zero) {
   $('how').textContent = 'Started from zero';
-  $('how-long').innerHTML = 'This Pi starts like a real one: first Linux, then OpenWrt, then the viewer. In here that takes about two minutes. The page can also <a href="./">wake a Pi up that was started before</a>, which is much faster.';
+  $('how-long').innerHTML = 'This Pi starts like a real one: first Linux, then OpenWrt, then the viewer. In here that takes a minute or two. The page can also <a href="./">wake a Pi up that was started before</a>, which is much faster.';
 }
 async function threads() {                                      // a browser gives them only to a page with two headers from its server
   if (crossOriginIsolated) return delete sessionStorage.headers;

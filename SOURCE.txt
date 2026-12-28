@@ -11,6 +11,7 @@ qemu-system-aarch64.wasm.gz, qemu-system-aarch64.js
                                            GPL version 2 or later; moved to QEMU 11.2.0 by us
     of https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt
     web/patches/state.patch                waiting without a poll(), and a machine that goes on from a saved state. GPL version 2 or later
+    web/patches/speed.patch                reads the SD card in whole blocks, and keeps what it has read. GPL version 2 or later
   web/build makes both files from that. In them, too: glib 2.84.0 (LGPL 2.1 or later), pcre2 10.44 (BSD), pixman 0.44.2 (MIT),
   libffi 3.5.2 (MIT), zlib 1.4 (zlib), dtc's libfdt (GPL 2 or later, or BSD), Emscripten 5.0.2 with musl (MIT).
   The whole texts of these licences: LICENCES-emulator.txt
@@ -23,5 +24,5 @@ pi.gz, card.gz, kernel8.img.gz, tree.dtb.gz, words.txt
   pi.gz has behind the card the memory of this Pi, as it was when its desktop was on the screen (web/save-state.mjs), and
   start.txt what came out of its serial port until then. words.txt: what Linux is told at its start.
 
-index.html, machine.js, machine.css, cable.js, ticker.js, command.js, unpack.js, headers.js, demo.js, first.png, icon.png
+index.html, machine.css, icon.png, first.png, and all .js except qemu-system-aarch64.js
   This project and rpi-vnc-baremetal, GNU GPL version 3 or later: COPYING.txt. first.png is a picture of the Pi's own monitor.
