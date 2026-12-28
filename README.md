@@ -89,6 +89,11 @@ drivers load, a picture for 720x1280 is right in every pixel, and a finger hits 
 panel. Everything else goes to the other computer, unless `view_only = yes`. With `desktop = yes` the desktop stays after the start until you ask for
 the remote screen.
 
+**The list of servers on the desktop:** a click connects. That computer may ask for the `user` and `password` from `vnc.txt`, and gets them, so
+click only on one that you trust with them. The Pi then stays with its address, also when another computer says that it has the same name. Right
+after the change between desktop and remote screen, clicks and keys do nothing for half a second, or for a whole one when the connection broke: a
+double-click on "Show it" does not click on the other computer, too.
+
 ## Try it without a Pi
 
 You need Linux on a 64-bit x86 processor, with git, curl, Python and a docker that has buildx. [just](https://just.systems) is only for the short

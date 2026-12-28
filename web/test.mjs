@@ -80,11 +80,14 @@ async function visit() {
   check(!await ask('measured.shown'), 'its own desktop stays until then');
   await shot('3-ready');
   let from = performance.now();
-  await click(284 / 1280, 294 / 720);
+  await ask('{ const d = cable.demo.desktop, real = d.pointer; window.clicks = 0; d.pointer = (buttons, x, y) => { clicks += !!buttons; real.call(d, buttons, x, y); }; }');
+  for (const _ of [1, 2]) await click(284 / 1280, 294 / 720);  // as many people do it
   await need(await until('measured.shown', 60), '"Show it" opens the screen of the demo computer', `${((performance.now() - from) / 1000).toFixed(1)} s after the click`);
   let most = 0;
   for (let i = 0; i < 100 && most < 0.97; i++) { most = Math.max(most, await ask(remote)); await sleep(100); }
   check(most >= 0.97, 'the same picture, pixel by pixel', `${(most * 100).toFixed(2)} % of the monitor; a clock and a curve go on`);
+  await sleep(600);                                            // for the first half second nothing counts there
+  check(await ask('clicks') === 0, 'a second click on "Show it" is not one on the demo computer', `${await ask('clicks')} came`);
   await click(0.3, 0.2);
   from = performance.now();
   await type('a');

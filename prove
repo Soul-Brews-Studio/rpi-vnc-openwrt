@@ -2,9 +2,10 @@
 """Tries every case on new SD cards and writes what happened to .work/proof/.
 
   ./prove            everything, one Pi after the other
-  ./prove start | quiet | closed | cut | server | hostile | sizes | cable | login | names | usb | mistake | hang | again | desk
+  ./prove start | quiet | closed | cut | server | hostile | sizes | cable | login | names | usb | mistake | hang | again | desk | hands
                      only these parts, with a Raspberry Pi 4
-  ./prove a+ | wifi  the same card in a Raspberry Pi 3 Model A+: its start, screen, keyboard and mouse; its Wi-Fi
+  ./prove a+ | wifi | a+hands
+                     the same card in a Raspberry Pi 3 Model A+: its start, screen, keyboard and mouse; its Wi-Fi; "hands" with it
   ./prove 3b         the same card in a Raspberry Pi 3 Model B: its start. QEMU does not have the network port of this board
   RPI_VNC_NAME=other RPI_VNC_VIEW=6400 ./prove ... beside another one. RPI_VNC_ROWS=4: up to four Pis side by side
 
@@ -23,7 +24,7 @@ class Pi:
     def __init__(self, part, port):
         self.part, self.name = part, f"{os.environ.get('RPI_VNC_NAME', 'rpi-vnc-openwrt')}-prove-{part}"
         self.name = self.name.replace("+", "")
-        self.a_plus = part in ("a+", "wifi")
+        self.a_plus = part.startswith("a+") or part == "wifi"
         self.steps, self.began = [], time.monotonic()
         self.env = {**os.environ, "RPI_VNC_NAME": self.name, "RPI_VNC_VIEW": str(port)}
         self.dir = RUNS / self.name
@@ -669,6 +670,78 @@ print(i.getpixel((5, 5)) == i.getpixel((1270, 700)) == 255, sum(h[:60]) > 3000)'
     pi.proof("desk").write_text(pi.log())
 
 
+def hands(pi):                                                 # what somebody presses at the moment when the monitor changes; and who gets the password
+    left = lambda down: ("input-send-event", {"events": [{"type": "btn", "data": {"button": "left", "down": down}}]})
+    key = lambda name, down: ("input-send-event", {"events": [{"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": name}}}]})
+    presses = lambda do: re.findall(r"\((Raw(?:Key|Button)Press)\)", pi.events(do))
+    show_it, first_server = (281, 296), (300, 363)             # on a monitor of 1280x720, when two lines of words are above them
+
+    def shows(*commands):                                      # the remote screen is there, and only then comes what follows
+        before = len(pi.pictures())
+        pi.qemu(*commands)
+        pi.wait("remote screen", "PICTURE on the screen", 15, before)
+
+    def back():
+        before = pi.count("back to the desktop")
+        pi.run("press", "ctrl-alt-d")
+        pi.wait("desktop", "back to the desktop", 10, before)
+        time.sleep(0.5)
+
+    pi.run("new")
+    pi.run("set", "server = find", "desktop = yes")
+    pi.run("power", "on")
+    pi.wait("picture in memory", "the picture of .* is ready")
+    pi.wait("tablet", "points at a place", 10)
+    pi.run("point", *show_it)
+    time.sleep(0.5)
+    got = presses(lambda: shows(left(True), 0.05, left(False), 0.1, left(True), 0.05, left(False)))
+    pi.say(got == [], f"a double-click on \"Show it\": the remote screen is there, and that computer got: {' '.join(got) or 'nothing'}")
+    got = presses(lambda: (pi.run("click", "left"), pi.run("type", "a")))
+    pi.say(got == ["RawButtonPress", "RawKeyPress"], f"a click and a key after that, it got: {' '.join(got) or 'nothing'}")
+    back()
+    pi.run("press", "tab")
+    got = presses(lambda: shows(key("ret", True), 0.05, key("ret", False), 0.1, key("ret", True), 1.5, key("ret", False)))
+    pi.say(got == [], f"Enter twice, and the second one stays down: that computer got: {' '.join(got) or 'nothing'}")
+    back()
+
+    # The connection breaks while somebody types and clicks: nothing of it chooses anything on the desktop. Who does choose a server that does
+    # not answer stays on the desktop, to read why
+    shows(key("ret", True), 0.05, key("ret", False))
+    pi.run("point", *first_server)
+    time.sleep(0.7)
+    logins, ended, refused = pi.count("connected to"), pi.count("ended after"), pi.count("no picture: ")
+    pi.run("server", "stop")
+    pi.wait("end of the connection", "ended after", 15, ended)
+    pi.qemu(0.1, left(True), 0.05, left(False), 0.1, key("tab", True), 0.05, key("tab", False), 0.05, key("ret", True), 0.05, key("ret", False))
+    pi.wait("next try, without an answer", "no picture: ", 15, refused)
+    shown = len(pi.pictures())
+    pi.run("server", "start")
+    pi.wait("remote screen, by itself,", "PICTURE on the screen", 20, shown)
+    pi.say(pi.count("connected to") == logins + 1, "the server is gone for a while when somebody works there: a click on the list of servers and keys at that moment choose nothing, and its screen comes back by itself")
+
+    # Somebody clicks on a server. Then it goes, and another computer says that it has the same name
+    back()
+    pi.run("point", *first_server)
+    time.sleep(0.3)
+    shows(left(True), 0.05, left(False))
+    noted = """import socket
+s = socket.create_server(("10.0.2.2", 5905))
+while True:
+    c, who = s.accept()
+    print(who[0], file=open("/tmp/came", "a"), flush=True)
+    c.close()"""
+    subprocess.run(["docker", "exec", "-d", pi.name, "/usr/bin/python3", "-I", "-c", noted], check=True)
+    subprocess.run(["docker", "exec", pi.name, "bash", "-c", "sed -i s/5900/5905/ /etc/avahi/services/vnc.service && pkill -HUP avahi-daemon"], check=True)
+    refused, ended = pi.count("no picture: Test picture .10.0.2.2:5900"), pi.count("ended after")
+    pi.run("server", "stop")
+    pi.wait("end of the connection", "ended after", 15, ended)
+    time.sleep(15)                                             # it tries every few seconds
+    came, tried = pi.exec("cat /tmp/came 2> /dev/null").split(), pi.count("no picture: Test picture .10.0.2.2:5900") > refused
+    pi.say(tried and not came, f"a server that somebody clicked on goes, and another computer takes its name: that one was asked for its picture {len(came)} times")
+    pi.back("the right one is there again", lambda: pi.run("server", "start"))
+    pi.proof(pi.part).write_text(pi.log())
+
+
 def mistake(pi):
     pi.run("new")
     pi.run("set", "prot = 5901")
@@ -825,7 +898,7 @@ def wifi(pi):
     pi.message("wifi-no-chip", "The Wi-Fi chip does not answer", "the chip does not answer")
 
 
-PARTS = [["start"], ["quiet"], ["closed"], ["cut"], ["server", "mistake"], ["desk"], ["login", "hang"], ["cable", "names"], ["usb"], ["hostile"], ["sizes"], ["again"], ["a+", "3b", "wifi"]]
+PARTS = [["start"], ["quiet"], ["closed"], ["cut"], ["server", "mistake"], ["desk"], ["login", "hang"], ["hands"], ["cable", "names"], ["usb"], ["hostile"], ["sizes"], ["again"], ["a+", "a+hands", "3b", "wifi"]]
 ROWS, PARTS = PARTS, [name for row in PARTS for name in row]
 PORT = int(os.environ.get("RPI_VNC_VIEW", 6200))
 free = queue.SimpleQueue()
@@ -833,7 +906,7 @@ for slot in range(int(os.environ.get("RPI_VNC_ROWS", 1))): free.put(slot)
 
 
 def part(name, slot):
-    todo, pi = globals()[{"a+": "a_plus", "3b": "model_b"}.get(name, name)], Pi(name, PORT + 3 * slot)       # a Pi has its web page there, and plain VNC two further
+    todo, pi = globals()[{"a+": "a_plus", "a+hands": "hands", "3b": "model_b"}.get(name, name)], Pi(name, PORT + 3 * slot)       # a Pi has its web page there, and plain VNC two further
     (PROOF / f"FAILED-{name}.log").unlink(missing_ok=True)
     try:
         pi.run("rm")

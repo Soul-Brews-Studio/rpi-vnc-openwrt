@@ -15,6 +15,7 @@ let started = false;
 let desk = !zero;                                              // the desktop of the Pi is on its screen, and it has a keyboard and a mouse
 let ready = false;                                             // it has the whole picture of the demo computer, and waits for a click on "Show it"
 let over = false;                                              // the emulator has stopped or could not start, and does not come back
+let arrived = () => {};                                        // see hands.js
 
 const CARD = 64 << 20;                                         // the size of the SD card. pi.gz has the card, and behind it the state
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
@@ -91,7 +92,7 @@ async function start() {
     print: line => {
       time('serial');
       if (line.includes('] on the screen: ')) time('desktop'), desk = true;
-      if (line.includes('PICTURE on the screen')) { time('shown'); screen.classList.add('picture'); }
+      if (line.includes('PICTURE on the screen')) { time('shown'); arrived(); screen.classList.add('picture'); }
       if (line.includes('] the picture of ')) { time('ready'); ready = true; }
       if (line.includes('back to the desktop')) screen.classList.remove('picture');
       if (line.includes(' ended after ')) { ready = false; screen.classList.remove('picture'); }
@@ -115,7 +116,7 @@ async function start() {
   if (over) return;
   picture(pi, time);
   window.cable = network(pi, () => over);
-  hands(pi, screen, () => over, () => desk);                   // a visitor has to see the desktop first
+  arrived = hands(pi, screen, () => over, () => desk);         // a visitor has to see the desktop first
   let ticks = 0, silent = 0;
   setInterval(() => {                                          // QEMU can also end by itself, as with a command line that it does not like
     const now = pi._page_ticks();

@@ -25,7 +25,7 @@ sdk=(bcm2711/openwrt-sdk-25.12.7-bcm27xx-bcm2711_gcc-14.3.0_musl.Linux-x86_64.ta
 linux=https://raw.githubusercontent.com/raspberrypi/linux/73f9ff1d14b6117a23b9e089aa1481598ac8eb66/drivers
 # The desktop, the viewer and the settings are those of the version without an operating system
 cat_lab=https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal
-cat_lab_commit=9da07007ab4b5c48bb6d4044fd3d3a8b3d032cf3
+cat_lab_commit=39bc35912780aaaf5c6ede1e29d31e49706f56a0
 
 tools_tag=rpi-vnc-openwrt-tools:$(cat "$lab"/tools/{Dockerfile,qemu.patch,qemu/pi3.patch} "$lab"/tools/qemu/hw/sd/* "$lab"/tools/qemu/include/hw/sd/* | sha256sum | cut -c1-12)
 

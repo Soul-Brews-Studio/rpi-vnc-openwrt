@@ -1,6 +1,7 @@
 // Keyboard and mouse of whoever looks at the page, for the emulated Pi. pi: the emulator, with the functions of page.c; screen: the canvas;
 // over(): the emulator does not run any more; may(): there is something on the screen that wants them; pause: at least so many ms between two keys. Linux
-// remembers about ten letters for a program that is busy, and throws all of them away when there are more
+// remembers about ten letters for a program that is busy, and throws all of them away when there are more.
+// What it gives back is to be called when the screen of the demo computer has come
 
 // The numbers that Linux gives to keys, by the place on the keyboard: rows of neighbours
 const CODES = {};
@@ -24,17 +25,24 @@ typed('Space Enter Backspace Tab', ' \n\b\t');
 export function hands(pi, screen, over, may, pause = 0) {
   const KEY = 0, POINT = 1, BUTTON = 2;                        // as in page.c
   const waiting = [], held = new Set(), soft = document.getElementById('soft');
+  // For half a second after that the Pi takes no clicks and no keys: a second click on "Show it" was not for the demo computer. Here its half
+  // second can take some of ours, so what comes later than ours waits for its end
+  let there;                                                   // when that was, by the visitor's clock and by the Pi's
+  const wait = at => there && at > there.at + 500 && pi._page_clock() - there.pi < 520;
   // The Pi takes them as fast as it can, and nothing may get lost: a key that never goes up is typed for ever
   let last = 0;
   const give = () => {
-    while (waiting.length && !over() && (waiting[0][0] !== KEY || performance.now() - last >= pause) && pi._page_event(...waiting[0])) {
-      if (waiting.shift()[0] === KEY) last = performance.now();
+    while (waiting.length && !over()) {
+      const { event, at } = waiting[0], is_key = event[0] === KEY;
+      if (is_key && performance.now() - last < pause || event[0] !== POINT && wait(at) || !pi._page_event(...event)) return;
+      waiting.shift();
+      if (is_key) last = performance.now();
     }
   };
   const put = (what, a, b, c = 0, d = 0) => {
     if (!may()) return;
-    if (what === POINT && waiting.at(-1)?.[0] === POINT) waiting.pop();
-    waiting.push([what, a, b, c, d]);
+    if (what === POINT && waiting.at(-1)?.event[0] === POINT) waiting.pop();
+    waiting.push({ event: [what, a, b, c, d], at: performance.now() });
     give();
   };
   setInterval(give, 20);
@@ -88,4 +96,5 @@ export function hands(pi, screen, over, may, pause = 0) {
     put(BUTTON, button, 0);
     e.preventDefault();
   }, { passive: false });
+  return () => { there = { at: performance.now(), pi: pi._page_clock() }; };
 }
