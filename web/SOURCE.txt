@@ -6,11 +6,12 @@ qemu-system-aarch64.wasm.gz, qemu-system-aarch64.js
     of https://github.com/Soul-Brews-Studio/rpi-vnc-baremetal
     tools/qemu.patch                       three corrections to the emulated Raspberry Pi 4 (network, PCI Express, USB)
     web/machine/patches/page.patch         1 GB of memory, one processor core, wires to page.c
+    web/machine/patches/bell.patch         its threads wake each other through shared memory, not through pipes
     web/machine/page.c                     picture, keys, mouse and network cable for the page. GPL version 2 or later
     web/machine/patches/wasm-jit.patch     the code generator for WebAssembly by Kohei Tokunaga, sent to QEMU's list on 2026-01-26, MIT and
                                            GPL version 2 or later; moved to QEMU 11.2.0 by us
     of https://github.com/Soul-Brews-Studio/rpi-vnc-openwrt
-    web/patches/state.patch                waiting without a poll(), and a machine that goes on from a saved state. GPL version 2 or later
+    web/patches/state.patch                a machine that goes on from a saved state. GPL version 2 or later
     web/patches/speed.patch                reads the SD card in whole blocks, and keeps what it has read. GPL version 2 or later
   web/build makes both files from that. In them, too: glib 2.84.0 (LGPL 2.1 or later), pcre2 10.44 (BSD), pixman 0.44.2 (MIT),
   libffi 3.5.2 (MIT), zlib 1.4 (zlib), dtc's libfdt (GPL 2 or later, or BSD), Emscripten 5.0.2 with musl (MIT).

@@ -16,13 +16,14 @@ let desk = !zero;                                              // the desktop of
 let ready = false;                                             // it has the whole picture of the demo computer, and waits for a click on "Show it"
 let over = false;                                              // the emulator has stopped or could not start, and does not come back
 let arrived = () => {};                                        // see hands.js
+let trouble;                                                   // why a file did not come
 
 const CARD = 64 << 20;                                         // the size of the SD card. pi.gz has the card, and behind it the state
 const FILES = ['qemu-system-aarch64.wasm.gz', ...zero ? ['card.gz', 'kernel8.img.gz', 'tree.dtb.gz', 'words.txt'] : ['pi.gz', 'start.txt']];
 
 // All files at the same time. Each is unpacked while it comes in
 async function load() {
-  const answers = await Promise.all(FILES.map(come));
+  const answers = await Promise.all(FILES.map(f => come(f, e => { trouble ??= e; })));
   const sizes = answers.map(r => Number(r.headers.get('Content-Length')));
   const all = sizes.includes(0) ? 0 : sizes.reduce((n, size) => n + size);     // 0: nobody knows, a server need not say it
   let done = 0;
@@ -181,6 +182,7 @@ function picture(pi, time) {
 }
 
 const go = () => start().catch(e => {
+  e = trouble ?? e;                                            // for every trouble in a download the browser only says "Failed to fetch"
   over = bar.hidden = true;
   $('off').textContent = 'The Pi is off';
   $('off').hidden = false;

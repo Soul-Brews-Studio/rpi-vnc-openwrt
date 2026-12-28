@@ -58,7 +58,7 @@ wasm() {                                                       # for the page: a
     echo "$patch" > "$tree/state-made-with"
   fi
   in_box compile
-  docker run --rm -v "$work/build:/build:ro" "$box" bash -c "$(declare -f licences); licences jit" > "$mine/LICENCES-emulator.txt"
+  docker run --rm -v "$work/build:/build:ro" "$box" bash -ec "$(declare -f licences); licences jit" > "$mine/LICENCES-emulator.txt"
 }
 
 # ---- the page

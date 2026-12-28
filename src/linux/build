@@ -28,7 +28,8 @@ if [ "${1:-}" = here ]; then
 else
   export STAGING_DIR=$work/openwrt/sdk/staging_dir
   tools=$(/bin/ls -d "$STAGING_DIR"/toolchain-aarch64*/bin)/aarch64-openwrt-linux-musl-
-  cc=${tools}gcc cxx=${tools}g++ flags=(-O3 -mcpu=cortex-a53 -ffunction-sections -fdata-sections) end=(-static -Wl,--gc-sections,--fix-cortex-a53-843419 -s)
+  cc=${tools}gcc cxx=${tools}g++ flags=(-O3 -mcpu=cortex-a53 -mfix-cortex-a53-835769 -ffunction-sections -fdata-sections)
+  end=(-static -Wl,--gc-sections,--fix-cortex-a53-843419,--fix-cortex-a53-835769 -s)      # two faults of the processor of the Pi 3
 fi
 
 cd "$out/obj"
