@@ -71,7 +71,7 @@ drivers load, a picture for 720x1280 is right in every pixel, and a finger hits 
 | Under the viewer | OpenWrt 25.12, Linux 6.12 | nothing, no operating system | Raspberry Pi OS Lite |
 | Remote picture in the emulator (Pi 4), without the time of the firmware | 7 to 11 seconds | 2 to 6 seconds | 31 to 40 seconds |
 | Image, compressed | 13 MB | 5.6 MB, only to build yourself | 624 MB |
-| Desktop with dock and windows | yes, the same program | yes | no |
+| Desktop with dock and windows | yes, the same program | yes | yes, the same one, with another viewer |
 | Network | cable or Wi-Fi | Pi 4: cable. Pi 3 A+: Wi-Fi | cable or Wi-Fi |
 | Official touch displays at DSI (all untried) | both, with touch | the first one, without touch | both should work |
 | Encryption (TLS), SSH | no | no | yes |
