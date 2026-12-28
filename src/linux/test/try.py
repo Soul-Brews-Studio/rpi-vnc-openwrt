@@ -151,6 +151,7 @@ for monitor, rotate, turn in (("640x400x32 16", "", 0), ("640x400x32 0", "", 0),
     check(wait(lambda: "PICTURE" in pi.log() and shown(pi, server, turn), 3), f"picture on a monitor with {monitor}, rotate = {rotate}: turned by {turn}", pi.log())
     if turn % 180:                                             # and the finger on this pixel of the monitor is at that one of the picture
         pi.plug(3)
+        time.sleep(0.6)                                        # before that it counts for nobody, see below
         for (x, y), (to_x, to_y) in {90: {(399, 0): (0, 0), (0, 639): (639, 399), (390, 20): (20, 9)}, 270: {(0, 639): (0, 0), (399, 0): (639, 399), (9, 619): (20, 9)}}[turn].items():
             server.heard.clear()
             pi.send(3, (EV_ABS, 0, x), (EV_ABS, 1, y), (EV_KEY, TOUCH, 1)); pi.send(3, (EV_KEY, TOUCH, 0))
@@ -163,6 +164,19 @@ time.sleep(1.5)
 early = "PICTURE" in pi.log()
 os.rename("later", "screen")
 check(wait(lambda: "PICTURE" in pi.log()) and not early and shown(pi, server), "a screen that comes after the program has started", pi.log())
+pi.off(); server.stop()
+
+server, pi = Server(640, 400), Pi()                            # what is pressed just before the picture comes was meant for the screen before
+pi.plug(0), pi.plug(1)
+wait(lambda: "PICTURE" in pi.log())
+server.heard.clear()
+pi.send(1, (EV_ABS, 0, 100 + 16384), (EV_ABS, 1, 100), (EV_KEY, LEFT, 1)); pi.send(0, (EV_KEY, A, 1)); pi.send(0, (EV_KEY, A, 0))
+time.sleep(0.7)
+pi.send(1, (EV_KEY, LEFT, 0)); time.sleep(0.3)
+check(not [e for e in server.heard if e[0] == 1 or e[0] == 0x61], "a click and a key in the first half second of the picture: for nobody", server.heard)
+server.heard.clear()
+pi.send(1, (EV_KEY, LEFT, 1)); pi.send(1, (EV_KEY, LEFT, 0)); pi.send(0, (EV_KEY, A, 1)); pi.send(0, (EV_KEY, A, 0))
+check(wait(lambda: (0x61, False) in server.heard and [e[0] for e in server.heard if len(e) == 3] == [1, 0]), "... and after it they count", server.heard)
 pi.off(); server.stop()
 
 server, pi = Server(640, 400), Pi()
